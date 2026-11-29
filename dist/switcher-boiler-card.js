@@ -4,7 +4,7 @@
 // sensors and uses the integration's timer service. Optional scripts let your own
 // automations handle runs. Schedules use the Scheduler integration; history and costs
 // come from the recorder.
-const CARD_VERSION = '1.0.3';
+const CARD_VERSION = '1.0.4';
 // switcher_kis.turn_on_with_timer accepts 1–150 minutes.
 const SWITCHER_TIMER_MAX = 150;
 const DEFAULTS = {
@@ -179,6 +179,12 @@ const STYLE = `
   .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .add-row { display: flex; justify-content: center; margin-top: 6px; }
   .toast { padding: 0 18px 12px; color: var(--error-color); font-size: 13px; }
+/* Power button like the JBL card: a thin ring when off; filled with the card's accent and a glow when on. */
+.power{border:1px solid color-mix(in srgb,var(--primary-text-color) 22%,transparent);background:var(--ha-card-background,var(--card-background-color));color:var(--secondary-text-color);box-shadow:none;transition:box-shadow .16s,background .12s,color .12s,border-color .16s,transform .1s}
+.power:not(:disabled):hover{color:var(--sb-accent);border-color:color-mix(in srgb,var(--sb-accent) 55%,transparent);box-shadow:0 4px 14px color-mix(in srgb,var(--sb-accent) 30%,transparent)}
+.on .power{background:var(--sb-accent);border-color:var(--sb-accent);color:var(--text-primary-color,#fff);box-shadow:0 6px 20px color-mix(in srgb,var(--sb-accent) 55%,transparent)}
+.on .power:not(:disabled):hover{color:var(--text-primary-color,#fff);border-color:var(--sb-accent);box-shadow:0 8px 26px color-mix(in srgb,var(--sb-accent) 70%,transparent)}
+.power:not(:disabled):active{transform:translate(-50%, -50%) scale(.96)}
 `;
 
 class SwitcherBoilerCard extends HTMLElement {
