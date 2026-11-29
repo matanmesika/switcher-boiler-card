@@ -105,6 +105,7 @@ cost: sensor.boiler_cost_monthly
 | --- | --- | --- |
 | `entity` | **required** | The Switcher boiler switch. |
 | `name` | `Boiler` | Title at the top of the card. |
+| `logo` | — | A company logo shown as a 40 px tile at the left of the title, with the state under the title, for example `/local/switcher-logo.webp`. Must be a local `/local/`, `/api/` or `/hacsfiles/` URL. |
 | `power` | detected | Power sensor (W). |
 | `current` | detected | Current sensor (A). |
 | `remaining` | detected | Remaining-time sensor (`HH:MM:SS`). Used when there's no `timer`. |
