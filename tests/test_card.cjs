@@ -102,3 +102,10 @@ test('only overflowing sections scroll; the home page never does and costs stay 
   assert.match(src, /\.sub-body \{[^}]*overflow-y: auto;/);
   assert.match(src, /\.costs \.bars \{ height: 104px;/);
 });
+
+test('optional logo must be a local URL', () => {
+  const Card = elements.get('switcher-boiler-card');
+  const card = new Card();
+  card.setConfig({ entity: 'switch.boiler', logo: '/local/mesika/switcher-logo.webp' });
+  assert.throws(() => card.setConfig({ entity: 'switch.boiler', logo: 'https://example.com/logo.png' }));
+});
