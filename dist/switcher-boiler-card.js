@@ -4,7 +4,7 @@
 // sensors and uses the integration's timer service. Optional scripts let your own
 // automations handle runs. Schedules use the Scheduler integration; history and costs
 // come from the recorder.
-const CARD_VERSION = '1.0.2';
+const CARD_VERSION = '1.0.3';
 // switcher_kis.turn_on_with_timer accepts 1–150 minutes.
 const SWITCHER_TIMER_MAX = 150;
 const DEFAULTS = {
@@ -61,7 +61,18 @@ const isoDay = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pa
 const STYLE = `
   :host { --sb-accent: var(--switcher-accent, #ec6650); --sb-warm: #f6c77d; --sb-text: var(--primary-text-color); --sb-muted: var(--secondary-text-color); --sb-line: var(--divider-color); --sb-fill: color-mix(in srgb, var(--primary-text-color) 6%, transparent); }
   ha-card { overflow: hidden; padding: 0; }
-  .title { padding: 18px 18px 0; text-align: center; font-size: 18px; font-weight: 700; }
+  .title { font-size: 18px; font-weight: 700; }
+  /* Header: a company logo tile (config: logo), the name and the state under it, like the other Mesika cards. Without a logo, the name stays centred. */
+  .head { display: flex; align-items: center; gap: 12px; padding: 16px 18px 0; min-width: 0; }
+  .head .badge { flex: none; width: 40px; height: 40px; border-radius: 10px; overflow: hidden; display: none; }
+  .head .badge img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .head .ttl { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: center; }
+  .head .ttl b, .head .ttl small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .head small { display: none; font-size: .85rem; color: var(--sb-muted); }
+  .head.logo .badge { display: block; }
+  .head.logo .ttl { text-align: start; }
+  .head.logo .title { font-size: 1.1rem; font-weight: 500; }
+  .head.logo small { display: block; }
   .page { display: none; box-sizing: border-box; height: var(--switcher-height, 560px); padding: 8px 18px 18px; overflow: hidden; }
   .page.active { display: flex; flex-direction: column; }
   /* Only a part whose content is taller than the card scrolls; the page itself never does. */
@@ -94,7 +105,7 @@ const STYLE = `
   .shutdown { position: relative; display: grid; justify-items: center; align-content: center; text-align: center; gap: 2px; padding: 10px 6px; border: 1px solid var(--sb-line); border-radius: 14px; background: var(--sb-fill); cursor: pointer; }
   .shutdown ha-icon { color: var(--sb-accent); --mdc-icon-size: 22px; }
   .shutdown select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
-  .shutdown select option { color: #1c1c1e; background: #fff; }
+  .shutdown select option { color: var(--primary-text-color); background: var(--primary-background-color); }
   .muted { color: var(--sb-muted); font-size: 15px; }
   .value { font-size: 19px; font-weight: 600; }
   .use { padding: 10px 4px; display: grid; justify-items: center; align-content: center; text-align: center; gap: 2px; cursor: pointer; border: 1px solid var(--sb-line); border-radius: 14px; }
@@ -179,6 +190,7 @@ class SwitcherBoilerCard extends HTMLElement {
   }
   setConfig(config) {
     if (!config.entity) throw new Error('entity is required');
+    if (config.logo !== undefined && (typeof config.logo !== 'string' || !/^\/(?:local|api|hacsfiles)\/[^?#\s]+(?:\?[^#]*)?$/.test(config.logo))) throw new Error('logo must be a local /local/, /api/ or /hacsfiles/ URL');
     this._config = { ...DEFAULTS, ...config };
     this._page = this._page ?? 'home';
     this._sub = this._sub ?? 'history';
@@ -188,6 +200,7 @@ class SwitcherBoilerCard extends HTMLElement {
 
   set hass(hass) {
     this._hass = hass;
+    if (this.style) this.style.colorScheme = hass?.themes?.darkMode ? "dark" : "light"; // lists open in HA's dark/light mode
     // Automatic setup: fill the sensors the config leaves out from the Switcher device itself.
     if (this._detectedFor !== this._config.entity && hass.entities?.[this._config.entity]) {
       this._detectedFor = this._config.entity;
@@ -255,7 +268,7 @@ class SwitcherBoilerCard extends HTMLElement {
     }).join('');
     root.innerHTML = `<style>${STYLE}</style>
       <ha-card>
-        <div class="title"></div>
+        <div class="head"><div class="badge"><img alt=""></div><div class="ttl"><b class="title"></b><small class="head-sub"></small></div></div>
         <section class="page active" data-page="home">
           <div class="dial">
             <div class="disc"></div>
@@ -412,6 +425,10 @@ class SwitcherBoilerCard extends HTMLElement {
     const on = entity.state === 'on';
     root.querySelector('ha-card').classList.toggle('on', on);
     root.querySelector('.title').textContent = config.name;
+    const head = root.querySelector('.head');
+    head.classList.toggle('logo', !!config.logo);
+    const logoImg = head.querySelector('.badge img');
+    if (config.logo && logoImg.getAttribute('src') !== config.logo) logoImg.setAttribute('src', config.logo);
     const remaining = on ? this._remaining() : undefined;
     // The dial shows the running timer, or the time chosen with the knob.
     const minutes = this._dragging || !on ? this._selected : remaining !== undefined ? remaining / 60 : 0;
@@ -444,6 +461,7 @@ class SwitcherBoilerCard extends HTMLElement {
     else if (on && remaining !== undefined) sub = `Time left ${clock(remaining)}`;
     else if (on) sub = 'Until auto shutdown';
     root.querySelector('.status-sub').textContent = sub;
+    root.querySelector('.head-sub').textContent = [on ? 'On' : entity.state === 'off' ? 'Off' : entity.state, sub].filter(Boolean).join(' · ');
     root.querySelector('.auto').textContent = hoursText(autoOff);
     root.querySelector('.amps').textContent = `${Number(this._s(config.current)?.state ?? 0).toFixed(1)} A`;
     const watts = Number(this._s(config.power)?.state);
@@ -708,6 +726,7 @@ const SB_ENT = (domain) => ({ entity: { domain } });
 const SB_SCHEMA = [
   { name: 'entity', required: true, selector: SB_ENT('switch') },
   { name: 'name', selector: { text: {} } },
+  { name: 'logo', selector: { text: {} } },
   { type: 'grid', name: '', schema: [
     { name: 'temperature', selector: SB_ENT('sensor') },
     { name: 'current', selector: SB_ENT('sensor') },
@@ -729,10 +748,10 @@ const SB_SCHEMA = [
     { name: 'history_days', selector: { number: { min: 1, max: 90, step: 1, mode: 'box' } } },
   ] },
 ];
-const SB_LABELS = { entity: 'Boiler switch', name: 'Name', temperature: 'Water temperature sensor', current: 'Current sensor (A)', power: 'Power sensor (W)', remaining: 'Remaining time sensor', auto_shutdown: 'Auto shutdown sensor', energy: 'Energy sensor (monthly)', energy_total: 'Energy sensor (total)', cost: 'Cost sensor', timer: 'Timer', run_script: 'Run script', off_script: 'Off script', schedule_tag: 'Schedule tag', price_per_kwh: 'Price per kWh', dial_max: 'Minutes per dial turn', max_minutes: 'Longest timer (default: Auto Shutdown)', history_days: 'History days' };
+const SB_LABELS = { entity: 'Boiler switch', name: 'Name', logo: 'Logo (optional, local URL)', temperature: 'Water temperature sensor', current: 'Current sensor (A)', power: 'Power sensor (W)', remaining: 'Remaining time sensor', auto_shutdown: 'Auto shutdown sensor', energy: 'Energy sensor (monthly)', energy_total: 'Energy sensor (total)', cost: 'Cost sensor', timer: 'Timer', run_script: 'Run script', off_script: 'Off script', schedule_tag: 'Schedule tag', price_per_kwh: 'Price per kWh', dial_max: 'Minutes per dial turn', max_minutes: 'Longest timer (default: Auto Shutdown)', history_days: 'History days' };
 class SwitcherBoilerCardEditor extends HTMLElement {
   setConfig(config) { this._config = { ...config }; this._render(); }
-  set hass(hass) { this._hass = hass; this._render(); }
+  set hass(hass) { this._hass = hass; if (this.style) this.style.colorScheme = hass?.themes?.darkMode ? "dark" : "light"; this._render(); }
   _render() {
     if (!this._hass || !this._config) return;
     if (!this._form) {
