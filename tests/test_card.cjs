@@ -109,3 +109,13 @@ test('optional logo must be a local URL', () => {
   card.setConfig({ entity: 'switch.boiler', logo: '/local/mesika/switcher-logo.webp' });
   assert.throws(() => card.setConfig({ entity: 'switch.boiler', logo: 'https://example.com/logo.png' }));
 });
+
+test('brand logo comes with the card, chosen by the manufacturer; none hides it', () => {
+  const Card = elements.get('switcher-boiler-card');
+  const card = new Card();
+  card.setConfig({ entity: 'switch.boiler' });
+  card._hass = { states: {}, entities: { 'switch.boiler': { device_id: 'd1' } }, devices: { d1: { manufacturer: 'Switcher' } } };
+  assert.match(card._logo(), /^data:image\/webp;base64,/);
+  card._hass.devices.d1.manufacturer = 'Other'; assert.equal(card._logo(), '');
+  card.setConfig({ entity: 'switch.boiler', logo: 'none' }); card._hass.devices.d1.manufacturer = 'Switcher'; assert.equal(card._logo(), '');
+});
