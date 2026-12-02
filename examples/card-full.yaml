@@ -6,8 +6,8 @@ name: Switcher Touch
 # Sensors (detected automatically from the Switcher device when left out)
 power: sensor.boiler_power                  # W
 current: sensor.boiler_current              # A
-remaining: sensor.boiler_remaining_time     # HH:MM:SS
-auto_shutdown: sensor.boiler_auto_shutdown  # HH:MM:SS
+remaining: sensor.boiler_shutdown_time      # shutdown time (or the older remaining time, HH:MM:SS)
+auto_shutdown: sensor.boiler_auto_off       # minutes (or the older auto shutdown, HH:MM:SS)
 
 # Optional sensors (not part of the Switcher integration)
 temperature: sensor.boiler_water_temperature  # any water temperature sensor
