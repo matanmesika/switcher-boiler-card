@@ -91,7 +91,7 @@ test('editor drops cleared fields and reports the new config', () => {
   editor._config = { entity: 'switch.boiler', power: 'sensor.boiler_power' };
   assert.equal(typeof get('SB_SCHEMA').length, 'number');
   const names = JSON.stringify(get('SB_SCHEMA'));
-  for (const key of ['entity', 'temperature', 'current', 'power', 'remaining', 'auto_shutdown', 'max_temperature', 'energy', 'cost', 'timer', 'run_script', 'off_script', 'max_minutes']) {
+  for (const key of ['entity', 'temperature', 'current', 'power', 'remaining', 'auto_shutdown', 'max_temperature', 'energy', 'price_per_kwh', 'timer', 'run_script', 'off_script', 'max_minutes']) {
     assert.match(names, new RegExp(`"name":"${key}"`), key);
   }
 });
