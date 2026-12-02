@@ -160,3 +160,61 @@ test('info boxes size their text from their own width, so labels stay inside the
   assert.match(css, /\.info > \* \{ container-type: inline-size; min-width: 0; overflow: hidden; \}/);
   assert.match(css, /\.info \.muted \{ font-size: clamp\(8px, [\d.]+cqi, 12px\)/);
 });
+
+test('cost setup uses the sensors that exist and creates only the missing ones', async () => {
+  const ensure = get('ensureCostSensors'), plan = get('planCostSensors');
+  const calls = [];
+  let n = 0;
+  const reg = [];
+  const fake = {
+    config: { currency: 'ILS' }, user: { is_admin: true },
+    devices: { sw: { name: 'Switcher Touch' } },
+    states: { ...hass.states },
+    entities: { ...hass.entities },
+    callApi: async (method, url, body) => {
+      calls.push([method, url, body]);
+      if (url === 'config/config_entries/flow') return { flow_id: `f${++n}`, type: 'form' };
+      if (body?.next_step_id) return { flow_id: url.split('/').pop(), type: 'form' };
+      const entry = `e-${body.name}`;
+      reg.push({ config_entry_id: entry, entity_id: `sensor.${body.name.toLowerCase().replace(/ /g, '_')}` });
+      return { type: 'create_entry', result: { entry_id: entry } };
+    },
+    callWS: async (msg) => {
+      calls.push([msg.type, msg]);
+      if (msg.type === 'config/entity_registry/list') return reg;
+      if (msg.type === 'input_number/create') { fake.states['input_number.electricity_price'] = { state: '0', attributes: {} }; return { id: 'electricity_price' }; }
+      return {};
+    },
+    callService: async (...a) => { calls.push(['service', ...a]); },
+  };
+  // Nothing there yet: energy from the power sensor, then monthly, price helper and cost are all created.
+  const r = await ensure(fake, { entity: 'switch.boiler', power: 'sensor.boiler_power', price_per_kwh: 0.5895 });
+  assert.deepEqual({ ...r.config }, {
+    energy_total: 'sensor.switcher_touch_energy', energy: 'sensor.switcher_touch_energy_monthly',
+    price_entity: 'input_number.electricity_price', cost: 'sensor.switcher_touch_cost_monthly',
+  });
+  const tpl = calls.find((c) => c[2]?.name === 'Switcher Touch Cost Monthly')[2];
+  assert.equal(tpl.unit_of_measurement, '₪');
+  assert.equal(tpl.device_id, 'sw');
+  assert.match(tpl.state, /states\('sensor\.switcher_touch_energy_monthly'\).*states\('input_number\.electricity_price'\)/);
+  assert.ok(calls.some((c) => c[0] === 'service' && c[3].value === 0.5895));
+  // Everything already there: nothing is created.
+  fake.states['sensor.boiler_cost'] = { state: '2.5', attributes: { unit_of_measurement: '₪' } };
+  fake.entities['sensor.boiler_cost'] = { entity_id: 'sensor.boiler_cost', device_id: 'sw' };
+  fake.states['input_number.electricity_price'] = { state: '0.5895', attributes: { unit_of_measurement: '₪/kWh' } };
+  fake.states['sensor.e'] = { state: '1', attributes: { unit_of_measurement: 'kWh' } };
+  fake.states['sensor.m'] = { state: '1', attributes: { unit_of_measurement: 'kWh' } };
+  const p = plan(fake, { entity: 'switch.boiler', energy_total: 'sensor.e', energy: 'sensor.m' });
+  assert.deepEqual(JSON.parse(JSON.stringify(p)), {
+    energy_total: { use: 'sensor.e' }, energy: { use: 'sensor.m' },
+    price_entity: { use: 'input_number.electricity_price', found: true }, cost: { use: 'sensor.boiler_cost', found: true },
+  });
+  calls.length = 0;
+  await ensure(fake, { entity: 'switch.boiler', energy_total: 'sensor.e', energy: 'sensor.m' });
+  assert.ok(!calls.some((c) => c[0] === 'POST' || c[0] === 'input_number/create'));
+});
+
+test('editor offers the cost option and the entities it fills', () => {
+  const schema = JSON.stringify(get('SB_SCHEMA'));
+  for (const k of ['"costs"', '"price_entity"', '"cost"']) assert.ok(schema.includes(k), k);
+});
