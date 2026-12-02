@@ -75,7 +75,7 @@ entity: switch.boiler
 
 With only `entity` set, the card:
 
-- finds the **power**, **current**, **remaining time** and **auto shutdown** sensors of the same Switcher device;
+- finds the **power**, **current**, **shutdown time** and **auto-off** sensors of the same Switcher device (or the older **remaining time** and **auto shutdown** sensors);
 - starts timed runs with the integration's own timer (`switcher_kis.turn_on_with_timer`, up to 150 minutes), so the Switcher turns itself off on time;
 - saves each schedule so it starts the boiler with that same timer for the length of the slot;
 - turns the boiler off with `switch.turn_off`.
@@ -93,8 +93,8 @@ name: Switcher Touch
 temperature: sensor.boiler_water_temperature
 power: sensor.boiler_power
 current: sensor.boiler_current
-remaining: sensor.boiler_remaining_time
-auto_shutdown: sensor.boiler_auto_shutdown
+remaining: sensor.boiler_shutdown_time
+auto_shutdown: sensor.boiler_auto_off
 energy: sensor.boiler_energy_monthly
 cost: sensor.boiler_cost_monthly
 ```
@@ -108,8 +108,8 @@ cost: sensor.boiler_cost_monthly
 | `logo` | Switcher logo (ships with the card) | A company logo shown as a 40 px tile at the left of the title, with the state under the title. For a Switcher device the card shows its own logo; `none` hides it; a local `/local/`, `/api/` or `/hacsfiles/` URL shows another logo. |
 | `power` | detected | Power sensor (W). |
 | `current` | detected | Current sensor (A). |
-| `remaining` | detected | Remaining-time sensor (`HH:MM:SS`). Used when there's no `timer`. |
-| `auto_shutdown` | detected | Auto-shutdown sensor (`HH:MM:SS`). Also sets the longest timer. |
+| `remaining` | detected | Shutdown-time sensor (timestamp, Home Assistant 2026.12+) or the older remaining-time sensor (`HH:MM:SS`). Used when there's no `timer`. |
+| `auto_shutdown` | detected | Auto-off sensor (minutes, Home Assistant 2026.12+) or the older auto-shutdown sensor (`HH:MM:SS`). Also sets the longest timer. |
 | `max_temperature` | — | Optional `input_number` or `number` entity that holds the temperature your automations turn the boiler off at. Shows a **Max Temperature** box you tap to pick a new value (choices follow the entity's min, max and step). The box is hidden without it. |
 | `temperature` | — | Water temperature sensor. The box is hidden without it. |
 | `energy` | — | Energy sensor in kWh with long-term statistics, e.g. a monthly utility meter. Used for the monthly chart. |
