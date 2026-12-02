@@ -11,6 +11,7 @@ auto_shutdown: sensor.boiler_auto_shutdown  # HH:MM:SS
 
 # Optional sensors (not part of the Switcher integration)
 temperature: sensor.boiler_water_temperature  # any water temperature sensor
+max_temperature: input_number.boiler_max_temperature  # optional: the shutdown temperature your automations use
 energy: sensor.boiler_energy_monthly          # kWh, with long-term statistics (utility meter)
 energy_total: sensor.boiler_energy            # kWh total, used for the cost of a date range
 cost: sensor.boiler_cost_monthly              # the card divides cost by energy to get the price
