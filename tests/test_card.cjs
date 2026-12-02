@@ -67,6 +67,26 @@ test('timer limit follows Auto Shutdown and the 150-minute service limit without
   assert.equal(card._limit(), 240);
 });
 
+test('Home Assistant 2026.12 Switcher sensors: shutdown time and auto-off are found first and read', () => {
+  const h = JSON.parse(JSON.stringify(hass));
+  h.states['sensor.boiler_shutdown_time'] = { state: new Date(Date.now() + 45 * 60000).toISOString(), attributes: { device_class: 'timestamp' } };
+  h.states['sensor.boiler_auto_off'] = { state: '120.0', attributes: { device_class: 'duration', unit_of_measurement: 'min' } };
+  h.entities['sensor.boiler_shutdown_time'] = { entity_id: 'sensor.boiler_shutdown_time', device_id: 'sw', platform: 'switcher_kis', translation_key: 'shutdown_time' };
+  h.entities['sensor.boiler_auto_off'] = { entity_id: 'sensor.boiler_auto_off', device_id: 'sw', platform: 'switcher_kis', translation_key: 'auto_off' };
+  const found = get('detectSwitcher')(h, 'switch.boiler');
+  assert.equal(found.remaining, 'sensor.boiler_shutdown_time');
+  assert.equal(found.auto_shutdown, 'sensor.boiler_auto_off');
+  const left = get('leftSeconds')(h.states['sensor.boiler_shutdown_time']);
+  assert.ok(left > 44 * 60 && left <= 45 * 60, `left ${left}`);
+  assert.equal(get('leftSeconds')({ state: 'unknown', attributes: { device_class: 'timestamp' } }), undefined);
+  assert.equal(get('durationSeconds')(h.states['sensor.boiler_auto_off']), 7200);
+  assert.equal(get('durationSeconds')({ state: '01:30:00', attributes: {} }), 5400);
+  const card = new (elements.get('switcher-boiler-card'))();
+  card._hass = h;
+  card.setConfig({ entity: 'switch.boiler', auto_shutdown: 'sensor.boiler_auto_off', run_script: 'script.run' });
+  assert.equal(card._limit(), 120);
+});
+
 test('schedule slot length crosses midnight', () => {
   const minutes = get('slotMinutes');
   assert.equal(minutes('06:00', '06:45'), 45);
