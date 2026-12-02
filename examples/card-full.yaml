@@ -15,6 +15,7 @@ max_temperature: input_number.boiler_max_temperature  # optional: the shutdown t
 energy: sensor.boiler_energy_monthly          # kWh, with long-term statistics (utility meter)
 energy_total: sensor.boiler_energy            # kWh total, used for the cost of a date range
 cost: sensor.boiler_cost_monthly              # the card divides cost by energy to get the price
+price_entity: input_number.electricity_price  # a helper you can change from the card
 price_per_kwh: 0.6402                         # or set the price directly
 
 # Advanced: run through your own helpers (see helpers.yaml)
