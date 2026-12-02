@@ -134,3 +134,23 @@ test('the info row fits however many boxes are shown', () => {
   assert.match(src, /\.info \{[^}]*grid-auto-flow: column;/);
   assert.match(src, /<label class="limit" hidden>/);
 });
+
+test('price per kWh: the helper entity first, then the fixed price, then cost / energy', () => {
+  const card = new (elements.get('switcher-boiler-card'))();
+  const states = { 'input_number.price': { state: '0.6352' }, 'sensor.cost': { state: '6' }, 'sensor.energy': { state: '10' } };
+  card._hass = { states };
+  card._config = { price_entity: 'input_number.price', price_per_kwh: 0.5, cost: 'sensor.cost', energy: 'sensor.energy' };
+  assert.equal(card._price(), 0.6352);
+  states['input_number.price'].state = 'unavailable';
+  assert.equal(card._price(), 0.5);
+  delete card._config.price_per_kwh;
+  assert.equal(card._price(), 0.6);
+});
+
+test('everything you can tap glows on hover; the tab rows only change their background', () => {
+  const css = get('STYLE');
+  assert.match(css, /--sb-glow:/);
+  for (const sel of ['.shutdown:hover', '.limit:hover', '.use:hover', '.sched:hover', '.days button:hover', '.price.link:hover']) assert.ok(css.includes(sel), sel);
+  assert.match(css, /\.subtabs button:hover \{ background:/);
+  assert.match(css, /\.nav button:hover \{[^}]*box-shadow: var\(--sb-glow\)/);
+});
