@@ -154,3 +154,9 @@ test('everything you can tap glows on hover; the tab rows only change their back
   assert.match(css, /\.subtabs button:hover \{ background:/);
   assert.match(css, /\.nav button:hover \{[^}]*box-shadow: var\(--sb-glow\)/);
 });
+
+test('info boxes size their text from their own width, so labels stay inside the box', () => {
+  const css = get('STYLE');
+  assert.match(css, /\.info > \* \{ container-type: inline-size; min-width: 0; overflow: hidden; \}/);
+  assert.match(css, /\.info \.muted \{ font-size: clamp\(8px, [\d.]+cqi, 12px\)/);
+});
