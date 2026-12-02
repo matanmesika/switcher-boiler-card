@@ -31,7 +31,7 @@ Captured from the card with data from a real Home Assistant installation (Switch
 
 - **Timer dial, like the app.** Drag the knob to set the time. One full turn is 60 minutes, and you can keep turning for longer runs. Completed turns stay on the dial as a faint ring with a **+1h / +2h** badge, and the knob's arrow points the way you're turning. While the boiler runs, the dial shows the time left. Letting go of the knob restarts the run with the new time.
 - **Power button:** turns the boiler on for the chosen time, or off.
-- **Info row:** Auto Shutdown (tap to change it on the device), water temperature, current and power. Tap any value for its history.
+- **Info row:** Auto Shutdown (tap to change it on the device), Max Temperature (optional, tap to change it), water temperature, current and power. Tap any value for its history.
 - **Schedule:** weekly schedules with start and end times and days. Add, edit, delete, and switch each one on or off.
 - **History:** every run of the last 30 days, grouped by day, with a bar for its length.
 - **Electric costs:** hours of use and cost for any date range, plus a month-by-month chart.
@@ -110,6 +110,7 @@ cost: sensor.boiler_cost_monthly
 | `current` | detected | Current sensor (A). |
 | `remaining` | detected | Remaining-time sensor (`HH:MM:SS`). Used when there's no `timer`. |
 | `auto_shutdown` | detected | Auto-shutdown sensor (`HH:MM:SS`). Also sets the longest timer. |
+| `max_temperature` | — | Optional `input_number` or `number` entity that holds the temperature your automations turn the boiler off at. Shows a **Max Temperature** box you tap to pick a new value (choices follow the entity's min, max and step). The box is hidden without it. |
 | `temperature` | — | Water temperature sensor. The box is hidden without it. |
 | `energy` | — | Energy sensor in kWh with long-term statistics, e.g. a monthly utility meter. Used for the monthly chart. |
 | `energy_total` | `energy` | Total energy sensor, used for the cost of a date range. |
@@ -190,5 +191,7 @@ This is an unofficial project, not affiliated with Switcher.
 **הגדרה ידנית:** בעורך הוויזואלי בוחרים כל חיישן, טיימר וסקריפט בעצמכם: טמפרטורת מים, אנרגיה, עלות, מחיר לקוט"ש ועוד. מה שנבחר ידנית תמיד גובר על הזיהוי האוטומטי.
 
 **החוגה:** כל סיבוב מלא הוא 60 דקות, ואפשר להמשיך לסובב. סיבובים שהושלמו נשארים כטבעת עמומה עם תווית ‎+1h / +2h. החץ מצביע לכיוון הסיבוב.
+
+**טמפרטורה מקסימלית (אופציונלי):** בוחרים בשדה `max_temperature` ישות `input_number` או `number` שהאוטומציות שלכם מכבות לפיה את הדוד. בכרטיס תופיע קוביית **Max Temperature**, ובלחיצה עליה בוחרים ערך חדש. בלי השדה הקוביה לא מוצגת.
 
 **נדרש:** האינטגרציה Switcher (מובנית). לדף התזמון צריך את Scheduler מ־HACS. לעלויות צריך חיישן אנרגיה עם סטטיסטיקה. דוגמאות מלאות לסקריפטים, טיימר, אוטומציה וחיישני אנרגיה ועלות נמצאות ב־[examples/helpers.yaml](examples/helpers.yaml).
