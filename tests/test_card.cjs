@@ -218,3 +218,27 @@ test('editor offers the cost option and the entities it fills', () => {
   const schema = JSON.stringify(get('SB_SCHEMA'));
   for (const k of ['"costs"', '"price_entity"', '"cost"']) assert.ok(schema.includes(k), k);
 });
+
+test('the once-a-second tick redraws only while the boiler is on, and only what changed', () => {
+  const card = new (elements.get('switcher-boiler-card'))();
+  let draws = 0;
+  card._renderHome = () => { draws++; };
+  card._config = { entity: 'switch.boiler' };
+  card._hass = hass;
+  const ticks = [];
+  const realSet = context.setInterval;
+  context.setInterval = (fn) => { ticks.push(fn); return 1; };
+  context.document.hidden = false;
+  context.requestAnimationFrame = () => 0;
+  card.connectedCallback();
+  context.setInterval = realSet;
+  ticks[0]();
+  assert.equal(draws, 0, 'off: nothing moves, nothing is drawn');
+  card._hass = { ...hass, states: { ...hass.states, 'switch.boiler': { state: 'on', attributes: {} } } };
+  ticks[0]();
+  assert.equal(draws, 1, 'on: the countdown is drawn');
+  const setText = get('setText');
+  const el = { _t: 'a', get textContent() { return this._t; }, set textContent(v) { this.writes = (this.writes || 0) + 1; this._t = v; } };
+  setText(el, 'a'); setText(el, 'b');
+  assert.equal(el.writes, 1, 'an unchanged text is not written');
+});
