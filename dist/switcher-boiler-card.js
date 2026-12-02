@@ -4,7 +4,7 @@
 // sensors and uses the integration's timer service. Optional scripts let your own
 // automations handle runs. Schedules use the Scheduler integration; history and costs
 // come from the recorder.
-const CARD_VERSION = '1.0.15';
+const CARD_VERSION = '1.0.16';
 // Brand logos shipped with the card, chosen by the device's manufacturer (logo: none hides it, logo: <url> overrides).
 const BRAND_LOGOS = {
   switcher: 'data:image/webp;base64,UklGRtQPAABXRUJQVlA4TMgPAAAvv8AvAFWD4rZtHGn/tZPr9RcRE8D1+/vZqbU9TBk2czyHY9yAoVW+u7+fY8Tr/P+qSXLuapmZmZmZmXfNzG1mZvYyMzMzMzPjOeet9+1ud7jcNzA3YIxaKh1NZKrMTKN/8uZWRX0BxsWw861opEWz3TdgqmxyQ+to8QY46o3MVJprMEatX9J5aTGytAw3sNFki5G5c2fsrHNLr/ROZOpsIlOpItNidWQMmX+RqaLdyOnfbEeTGcPFaCTMJ5rJS4uRpdZRX0NHm72mCJf3BiYyf5KJzJ23dAwRVlZ5q6NJW68j3wBnHW1aOh3NDSxGcyJTRavJOzNTZ8Zo1KFxYPEGzMzRSKVXcGrbdq3Mtf+v6RhfCSUKsECHi+iAQYvSHL6Ctm0Y7/NHvP5PAJ36/1VbjoRhnrv3PsPMzMzMzMxQMYMAZmbGipknzMzMnAtVOBHwRKR6XaC+bTQwC4mZW54u61iJgUhKfR0EZB0jp5p1NTw36aPjdaMh65XTvWpETDtV7ETBro+beLkr5dPw+5db0iia9lqZPlbiJB3210oc3Fqybdum7bR38Gzbqtm2bb/3AVbJKtq27TjZuMZx8iV2EEaSmX/Cn/4LTv8n4PAcxf9R/o/y/5GreLgc5gDY22Vs4jrv467X+NzLfe0lvd2S3275L7u2++5w21u8yv1fBOAmrb+yDoscjsyJdD68wIMWWlbQbaZenuflajgDY47pYTriGUP0f0xJ4dvtOTqvPU0J8BB6RT2+qks8YuaJLa/I3QoOzsJUYRiBCHCEYRgBwyGHqeE8nLkqh7ssv9yE4O10lD2zeQ4CCnIYNH26fbbGwUE7Bx4DAZtTquxFuHBnDA2EoxCTQUwWH5HPR7aAGPGCS8P1vTC4MP3h0omo7p8lsQDWD0ImlUPTNB9GI50BibeHdT+uP6ZFA2sTkY/jcIxSSoVsIqKQwdjLJGdm9eOEJ+w0hP2wcBbIWkCEHfDg7A4kbcuitBc6BxIPman53HLxBIrhUEBESsBY54Ocw2QsDu2RBtcgIktZgmdw3+hhvZNA2TGPwlBUWBsLYUtkYBnMi86BhxAeMledzXCBN4mIlH0imBGk3NG2nJkuk9tlchovbPHL+CNfeA0fWXaCEOk3OIg5YSfhKXRbEC2dN106KTWfza8aDBH5BcwJrqTF3C4rqBvc62laAPCEsS7399T6V2N7uZ54SUSkoXDpRrY9vGDZVFRFMyaHQlzirSKJSAqqqmVQUdHUVERFvVQUVFTT5SaF4R3zniIi2xJs/j8QUgDC37soxcXpgIfQxrSqdJQIRyEiSvh5eV7zlmUQwVUUUFEvES8VPB3bghRFcIqkoAlOES8VXFXcnEL63xJb4+qnABEZDhWajOm1D4hzk8Jzer14zFhDeyaay2L7yP4xx7u73qN0+XxUYX/85M7YFXtHQMho1a7pjzoel32yZ8a/kTgE6H8ADgygHnsC9s8L7JTdclEQNwX2xR2efTdUgbociH79IdkDO2e/pOeEf/GYiUqfwbVwBJHNVJcNsiWuIF2kgKt8Pb/8Del93cen+8QM6t95Fe9KXwPfAzOr+riQ4SdLMYFeA4Pno7AZht1gvsyP/NTL5UG5MoeBh2U1tCCAcuU1c2+4KY9JxdZRHpB4Y2CE9RLMm2IxiCtRlFveK8tjkSyY2rH3xHZB3arO9+W1QVBaBOvib1GHYh6VFVDK54PS6vgaBAyPzvzpyyPQpxhvmPS8ILMq+6wAEPl/y6Bga2zhKUMD22O71fz+EfmBc5iRiIbTYmG3xjfgpI3J9S8oEEShlMzVn9onvn2c9FA5JG1huFjWQLd1MHnR73Ny5aG5wT3iIswQx1Woy6rxTwsd8Gd2dMtPPqaiYthFEdH7oRRPvTiWxuKZOg7uCxUlWSrxA1EMh6+CiskXRBw8GQIqB2OY37BBfuRheADWRCm8PoKhu/84TFJTXDlr5x3Tw+F/dO3eNPxpAIf8LAEiWKZXN5y08IipBw4M013QSngzNvbNBCua6a//0DxiKjgpoc/ApPuI+jqU6NNNKO2rvgq6F/dLfMWZ+wPshmH+SinwYfkVIigY3jEO/hYB5aAsioVxQByPh2MDxFsBV6FrWPtI7I16qR//4WkIHwsMyTIpBX1aRoFUPhj50ochKPeOf+kqnLvg+OEfIoZHJpg1vyH2CGk/4PtPj69k3PkFIsMH0krXcHH1t07eZe+6W3vKUIZi8nBVzljKUMapWjtzh6P1mEeN3WAmaZlLyZCSueYDs7l+CzlwcBf2QUP4hyAiyiEYm98GVNXGlQgI6yYIemJAOF+wSjCpbA4xqgiVN1gQp8V9C4R19UrSJxg+G6gCx/LbEGGvxBMUSIwxhjvEA1BH0AaqmqYdztG/6tAzKVh+ScZfkctc7W54CDkpNVoaLp4GIcW0mKrAAwUeEogwDQE6JwTqreUpQ4Vx23/NjO2hZT0lrHb90ebPtjm7A3UxbJpwOowAJDwUDR2AMeEfIiiF/6irrUDAMKF/H1Dw+tq4LwIYHgO/jYKoqhgGzI87oMnYsCeJgooMbRg+ioRP9x8OEpyGMUElBR6FcDHsFzWku7DF+XPXb02MrH6tb0JJ77IqxOA6z6JASJllLjKz5v31kIUesvCVfp5e90pfblCFlEN5l/sX5MdHvuvY57/3u7YZaHPZWrY9uBtOU3N3qOAUfbHe3wTfVHMsDMKkwf0wrGYUinAvxJsgHcLd4m8WMTiN3m6hbBwkmSC4pQpO1ebitCQ0xrdUcdOu8bbhkPBo+PMgpH3o857eSmjf93/oiy75qrv/CmHcZ+3sb+44xxEc/Qf3ETPhWT/rMzxn6Ztsr/dzhHElqQOUtpA+vZk87+ZT79XVb/QAGXVolC0TjkExbAr/C3uGH4Yo0lzaDRS4f8qiDAh2Ceqi/PTdsx3QZNapx8dNmCI/HoYBpdF4cIv4FhQ4p38mNek7eS6ymz7YzNFmjw4WVGJ5fud9m0z4RnUM4KT0jO+BMW2dBSb3uywpaqZX3TctWWvPtaVcFHUI1wunw4i6AMLAsHYEajhTvnKb1HwARhkaDx9FQgfKoMgE82ZixMVVMXXFyhQa4x4IY4v7AlGn8Idxd5f7hgzsdHKRjbaSFxOAjrvsfJObobsJ4TqP+mpBed/gbsQAN7n6TnvjhCgHJ5rjF220jQz0mjSMtwigYkRRVeT4wQ5BlJVQKwNLL40KPx2eGDFebV6F3qXKFMRomSaJPwmVPvkq3IWW8AMyt/3ZaiIbtd4SpwTCEivyOhuOaWaHWZNdkBKQAEmvKSNrt5nd44bynXHtOw5OcIqC4cv8JyPhyvEYkiWzaM5MwsNQ8yBg0nSWFIC0XdRD+dv45i63y8Rp2yMble8EFABhKfFqRnRfaohz5zO/51ZnQ8ownPK37VlrZ9hNvLT/Swd+sami8TQzjADF8NjE3UjYEeFvw6WD3ULCeon/EOlklkMw6wSefZrCWTK37Wm3NirfSdyAizQWFXfkTfJpIOaK/MIdcHcr90Kh5Z9XQG0x9MP/+O1rosKuKPauV54s7gGPTM2l0ELv0kDHR7tthI6t9H2zf5977fD/uFTmbtkrslHrXfF0kcbvkVgi3VyZ38/DfOGUkbXlu48XqsCBGH3a7lMU41XTX4UnGB6cHLoVbwQzho0wsFSXoCm0dWR9SgOf4JqjPCcqYDK18+QiG7VvbdRD4hYXZ3kP1yZWwMRnf7O3OxmHHRdlVDTHL9po67PXpAAiuN6yKf4mRJgivgiFJVAnSv8b1BX46fDSCIYOdCL5K5N6xvaYnLV2jk+6JuoCiQ0Znft9TDPP+2xOLUjc9Sw5a+25tpj9x0tEQVXEJPQNm56AhK41DwaDS22IMKZ0ch4R/8kwmVPVtI1TUXcRdbk/MjFu82OtjbYxv+/F4cKeTx7lpv58L6fghLgrn72tWHuu553pzKRRtP/sxaOS8NPhPPqL/jkxhrvGm0TbwtMiqTSmUFe8UQpAWkS/vXQlhFQdr5+JZMuZ8lzZObae8Tj8mQfTA0yPd2HKNzmXjXLbDe7K4C+cDXVR5NuD82Gointzu/z5EGGbxG9Pc3hRNLWsA7S5dFQP5alf5RdRs3TKZJiuONhDGbpr6jPHjlMe2chOeVFO6MFf3OEOf4Gnsqe0RtZmX+PkqIvhmxbMO6rxqG8q9kPgLYKqMQ2jUKEqnO6aNccHUpkkfm8X4Q3zQ9TNaPfb90RMXZkKdAuHqJtodX5XUOCc/jdlpHKQtVHf3LaTShnrv/BNHDNdE3fD/9d8LYk6jJ48rr0oIpwp7Dv7AARVmht6lCZBUjB8U013MYDht2tmIXFJeDd/pjS9o9+VxMVQUTpLR2BaRkabnaz96KOi6VA+rPVc1mZbdxA8hcHxDZ4dRESgLZ4HwfCk+fVR/CYMGH4h+NpgQkxK1/BfhcQYFbZH/viCcXLNpng2SMsd8nXXRIwxhrPcvlnVZEoZXW6rs/ZN2iuRMikctTWy1s4x5ZVRN5TGuOkX6wEm/rIgeC0E4ahxvtQXAeHlgzB4diQFYdL4BuPhVDMgbrwyziutB78RSYdR3sE/8Y1wjv7Q+BqI41iZkdZeURTZ593K7DOopqQKe0ivOay1tvzDSFH1vyrifO8pvrOtIoz9a6CgJH2ChhuhjsFxafg1UZea/8cg3Dt+/tJdu06Lod8J4uGNPd/xgen2bP7YcVo2/5MQ0aHNfviG1z/WmdZEKW4UxXDOmowA+83IN7FR1Pd53+TkCuqlUNhFBs1xLmuj573IIc5SQSl8wIoJwjgOTvAqv4YCCF8bNxuHYiaP3wDF8Yz+zBhUC7e7Yhg2XAoj7I43LMW+78cN90wVqmX5s/iTEJT/OlZTKYzDYvOEKA7/wplRdp3tJIqi6n+yrUPG4aoAcqPyj47OZa3d3EFun2doKijoxLdsecsfHgGCUxk340A8J/61ShflLK81AsU5brLsTONQBCZ9+Vl+6uY9hoIAetQ7JLgrs/3aRCgo1B91srd86oG4KleecSiaEWWHuVx1FFXbKNdju7PnTGQAkhFHLc+NzFprzxVdrh9K6iq4q9JxquAtirso6VfBXRwdo2KGXM7a6qy1v5grj3LjbX+2n+dpn6O83UbW2nNFl/thtCygIiKqpKgiXiLqoaIuoCKiDhAxxojgLpKKirqAilNxV9EMoZgdzeXmiLJZa6MoGpkbNCg3pfWco7UfShevorvNyF7Vka221kaubtGg9r0Epct43HZmm7OliaJz2chWW2sja6PsuXo9ww5mIpQuYlXMx83QWj6ljTY31dXZt4uy2ZGv0T7kLKB0KSuYs3xY+xxbnVxLr1653BfOMeizq0CVLuxC1eCdc8svmOypf3j8EYaj+D/K/1H+PzI3AQ==',
@@ -107,10 +107,8 @@ const STYLE = `
   .knob { position: absolute; width: 15%; aspect-ratio: 1; margin: -7.5% 0 0 -7.5%; border-radius: 50%; display: grid; place-items: center; color: var(--sb-accent);
     background: var(--card-background-color, #fff); box-shadow: 0 0 0 2px color-mix(in srgb, var(--sb-accent) 35%, transparent), 0 0 18px color-mix(in srgb, var(--sb-accent) 55%, transparent); cursor: grab; touch-action: none; }
   .knob ha-icon { --mdc-icon-size: 22px; transition: transform .15s ease; }
-  .power { position: absolute; left: 50%; top: 50%; width: 22%; aspect-ratio: 1; transform: translate(-50%, -50%); border: 0; border-radius: 50%; display: grid; place-items: center; color: var(--sb-text); cursor: pointer;
-    background: color-mix(in srgb, var(--sb-text) 10%, var(--card-background-color, #222)); box-shadow: 0 0 26px color-mix(in srgb, var(--sb-accent) 45%, transparent), 0 4px 12px rgba(0,0,0,.3); }
+  .power { position: absolute; left: 50%; top: 50%; width: 22%; aspect-ratio: 1; transform: translate(-50%, -50%); border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; }
   .power ha-icon { --mdc-icon-size: 32px; }
-  .on .power { color: var(--text-primary-color, #fff); background: var(--sb-accent); box-shadow: 0 0 40px color-mix(in srgb, var(--sb-accent) 75%, transparent); }
   .status { flex: none; margin: 14px 4px 4px; font-size: 40px; font-weight: 800; letter-spacing: .5px; }
   .status-sub { flex: none; margin: 0 4px 14px; height: 22px; line-height: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--sb-muted); font-size: 15px; }
   .on .status-sub { color: var(--sb-accent); font-weight: 600; }
@@ -135,7 +133,7 @@ const STYLE = `
   .use ha-icon { color: var(--sb-accent); --mdc-icon-size: 22px; }
   .use { background: var(--sb-fill); }
   .nav { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--sb-line); background: color-mix(in srgb, var(--sb-text) 3%, transparent); }
-  .nav button { display: grid; justify-items: center; gap: 4px; padding: 10px 0 12px; border: 0; color: var(--sb-muted); background: transparent; font: inherit; font-size: 14px; cursor: pointer; }
+  .nav button { display: grid; justify-items: center; gap: 4px; border: 0; color: var(--sb-muted); background: transparent; font: inherit; font-size: 14px; cursor: pointer; }
   .nav button ha-icon { --mdc-icon-size: 24px; }
   .nav button.active { color: var(--sb-accent); }
   .subtabs { display: grid; grid-template-columns: 1fr 1fr; margin: 4px -18px 14px; border-bottom: 1px solid var(--sb-line); }
@@ -279,7 +277,9 @@ class SwitcherBoilerCard extends HTMLElement {
   }
 
   connectedCallback() {
-    this._tick = setInterval(() => this._hass && this._renderHome(), 1000);
+    // The dial counts down once a second only while the boiler is on (its time left changes); when it's off nothing
+    // moves, so nothing is redrawn. Changes from Home Assistant still redraw at once (set hass).
+    this._tick = setInterval(() => { if (this._hass && !document.hidden && this._s(this._config.entity)?.state === 'on') this._renderHome(); }, 1000);
   }
 
   disconnectedCallback() {
@@ -493,7 +493,7 @@ class SwitcherBoilerCard extends HTMLElement {
     if (!root || !entity) return;
     const on = entity.state === 'on';
     root.querySelector('ha-card').classList.toggle('on', on);
-    root.querySelector('.title').textContent = config.name;
+    setText(root.querySelector('.title'), config.name);
     const head = root.querySelector('.head');
     const logo = this._logo();
     head.classList.toggle('logo', !!logo);
@@ -511,7 +511,7 @@ class SwitcherBoilerCard extends HTMLElement {
     const knob = root.querySelector('.knob');
     knob.style.left = `${px}%`;
     knob.style.top = `${py}%`;
-    knob.setAttribute('aria-valuenow', String(Math.round(minutes)));
+    setAttr(knob, 'aria-valuenow', String(Math.round(minutes)));
     // Arrow along the dial: right at the top, down at 15, left at 30, up at 45; reversed while turning back,
     // and while a timer runs it points the way the time is going (back towards zero).
     const back = this._dragging ? this._dir === -1 : on && remaining !== undefined;
@@ -520,32 +520,32 @@ class SwitcherBoilerCard extends HTMLElement {
     let d = '';
     if (fraction >= 0.999) d = `M50 ${50 - r} A${r} ${r} 0 1 1 49.99 ${50 - r}`;
     else if (fraction > 0) d = `M50 ${50 - r} A${r} ${r} 0 ${fraction > 0.5 ? 1 : 0} 1 ${px.toFixed(2)} ${py.toFixed(2)}`;
-    arc.setAttribute('d', d);
+    setAttr(arc, 'd', d);
     // Turns already completed stay as a faint full ring under the current one, with a +1h / +2h badge.
     const laps = minutes > 0 ? Math.ceil(minutes / config.dial_max - 1e-9) - 1 : 0;
-    root.querySelector('.arc-done').setAttribute('d', laps > 0 ? `M50 ${50 - r} A${r} ${r} 0 1 1 49.99 ${50 - r}` : '');
+    setAttr(root.querySelector('.arc-done'), 'd', laps > 0 ? `M50 ${50 - r} A${r} ${r} 0 1 1 49.99 ${50 - r}` : '');
     const lapMin = laps * config.dial_max;
-    root.querySelector('.laps').textContent = laps > 0 ? (lapMin % 60 === 0 ? `+${lapMin / 60}h` : `+${lapMin}m`) : '';
-    root.querySelector('.status').textContent = on ? 'ON' : entity.state === 'off' ? 'OFF' : entity.state.toUpperCase();
+    setText(root.querySelector('.laps'), laps > 0 ? (lapMin % 60 === 0 ? `+${lapMin / 60}h` : `+${lapMin}m`) : '');
+    setText(root.querySelector('.status'), on ? 'ON' : entity.state === 'off' ? 'OFF' : entity.state.toUpperCase());
     const autoOff = parseHms(this._s(config.auto_shutdown)?.state);
     let sub = '';
     if (this._dragging || (!on && this._selected > 0)) { const m = Math.round(this._selected); sub = m >= 60 ? `Timer: ${Math.floor(m / 60)}:${pad(m % 60)} hours` : `Timer: ${m} minutes`; }
     else if (on && remaining !== undefined) sub = `Time left ${clock(remaining)}`;
     else if (on) sub = 'Until auto shutdown';
-    root.querySelector('.status-sub').textContent = sub;
+    setText(root.querySelector('.status-sub'), sub);
     // Each part of the line under the name opens its own entity: the state the boiler switch, the time its sensor.
     const subEntity = this._dragging || (!on && this._selected > 0) ? undefined : on && remaining !== undefined ? config.remaining : on ? config.auto_shutdown : undefined;
     const link = (id, text) => id ? `<span class="lnk" role="button" tabindex="0" data-more="${esc(id)}">${esc(text)}</span>` : esc(text);
     const headHtml = [link(config.entity, on ? 'On' : entity.state === 'off' ? 'Off' : entity.state), sub && link(subEntity, sub)].filter(Boolean).join(' · ');
     const headSub = root.querySelector('.head-sub');
     if (headSub.dataset.html !== headHtml) { headSub.dataset.html = headHtml; headSub.innerHTML = headHtml; }
-    root.querySelector('.auto').textContent = hoursText(autoOff);
-    root.querySelector('.amps').textContent = `${Number(this._s(config.current)?.state ?? 0).toFixed(1)} A`;
+    setText(root.querySelector('.auto'), hoursText(autoOff));
+    setText(root.querySelector('.amps'), `${Number(this._s(config.current)?.state ?? 0).toFixed(1)} A`);
     const watts = Number(this._s(config.power)?.state);
-    root.querySelector('.watts').textContent = Number.isFinite(watts) ? `${Math.round(watts)} W` : '—';
+    setText(root.querySelector('.watts'), Number.isFinite(watts) ? `${Math.round(watts)} W` : '—');
     root.querySelector('[data-entity="power"]').hidden = !config.power;
     const temp = Number(this._s(config.temperature)?.state);
-    root.querySelector('.temp').textContent = Number.isFinite(temp) ? `${temp.toFixed(1)} °C` : '—';
+    setText(root.querySelector('.temp'), Number.isFinite(temp) ? `${temp.toFixed(1)} °C` : '—');
     root.querySelector('[data-entity="temperature"]').hidden = !config.temperature;
     const value = autoOff !== undefined ? `${pad(Math.floor(autoOff / 3600))}:${pad(Math.floor((autoOff % 3600) / 60))}` : '';
     const select = root.querySelector('.shutdown select');
@@ -561,7 +561,7 @@ class SwitcherBoilerCard extends HTMLElement {
     if (config.max_temperature) {
       const maxTemp = Number(limit?.state);
       const unit = limit?.attributes?.unit_of_measurement ?? '°C';
-      limitBox.querySelector('.max-temp').textContent = Number.isFinite(maxTemp) ? `${maxTemp % 1 ? maxTemp.toFixed(1) : maxTemp} ${unit}` : '—';
+      setText(limitBox.querySelector('.max-temp'), Number.isFinite(maxTemp) ? `${maxTemp % 1 ? maxTemp.toFixed(1) : maxTemp} ${unit}` : '—');
       const limitSelect = limitBox.querySelector('select');
       const sig = Number.isFinite(maxTemp) ? `${maxTemp}|${limit.attributes.min}|${limit.attributes.max}|${limit.attributes.step}` : '';
       if (limitSelect.dataset.value !== sig) {
@@ -831,6 +831,11 @@ class SwitcherBoilerCard extends HTMLElement {
   }
 }
 
+
+/** Write a text or an attribute only when it changes: an unchanged value is not touched, so the browser has nothing
+ *  to lay out again. */
+const setText = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };
+const setAttr = (el, name, value) => { if (el && el.getAttribute(name) !== value) el.setAttribute(name, value); };
 
 /* ---------- Cost sensors (created from the card editor) ---------- */
 // Ticking "Calculate electricity costs" in the editor makes sure the sensors behind the costs exist, and uses
