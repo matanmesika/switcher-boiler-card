@@ -91,7 +91,7 @@ test('editor drops cleared fields and reports the new config', () => {
   editor._config = { entity: 'switch.boiler', power: 'sensor.boiler_power' };
   assert.equal(typeof get('SB_SCHEMA').length, 'number');
   const names = JSON.stringify(get('SB_SCHEMA'));
-  for (const key of ['entity', 'temperature', 'current', 'power', 'remaining', 'auto_shutdown', 'energy', 'cost', 'timer', 'run_script', 'off_script', 'max_minutes']) {
+  for (const key of ['entity', 'temperature', 'current', 'power', 'remaining', 'auto_shutdown', 'max_temperature', 'energy', 'cost', 'timer', 'run_script', 'off_script', 'max_minutes']) {
     assert.match(names, new RegExp(`"name":"${key}"`), key);
   }
 });
@@ -118,4 +118,19 @@ test('brand logo comes with the card, chosen by the manufacturer; none hides it'
   assert.match(card._logo(), /^data:image\/webp;base64,/);
   card._hass.devices.d1.manufacturer = 'Other'; assert.equal(card._logo(), '');
   card.setConfig({ entity: 'switch.boiler', logo: 'none' }); card._hass.devices.d1.manufacturer = 'Switcher'; assert.equal(card._logo(), '');
+});
+
+test('Max Temperature choices come from the entity min/max/step and keep the current value', () => {
+  const options = get('numberOptions');
+  assert.deepEqual([...options({ min: 40, max: 45, step: 1 }, 42)], [40, 41, 42, 43, 44, 45]);
+  assert.deepEqual([...options({ min: 40, max: 42, step: 1 }, 41.5)], [40, 41, 41.5, 42]);
+  assert.deepEqual([...options({ min: 30, max: 75, step: 0.5 })].length, 91);
+  assert.equal(options({ min: 0, max: 1000, step: 1 }).length, 200);
+  assert.deepEqual([...options({}, 50)], [50]);
+});
+
+test('the info row fits however many boxes are shown', () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../dist/switcher-boiler-card.js'), 'utf8');
+  assert.match(src, /\.info \{[^}]*grid-auto-flow: column;/);
+  assert.match(src, /<label class="limit" hidden>/);
 });
