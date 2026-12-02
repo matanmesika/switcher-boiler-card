@@ -115,6 +115,7 @@ cost: sensor.boiler_cost_monthly
 | `energy` | — | Energy sensor in kWh with long-term statistics, e.g. a monthly utility meter. Used for the monthly chart. |
 | `energy_total` | `energy` | Total energy sensor, used for the cost of a date range. |
 | `cost` | — | Cost sensor. The card divides cost by energy to get the price per kWh. |
+| `price_entity` | — | An `input_number` (or `number` / `sensor`) holding the price per kWh. Shown in **Electric costs**; tap it to change the price. Wins over `price_per_kwh`. |
 | `price_per_kwh` | from `cost` / `energy` | Price per kWh. Overrides the calculated price. |
 | `timer` | — | A `timer` helper that your scripts start. The dial shows its time left. |
 | `run_script` | — | Script for timed runs. Receives `minutes`. Without it the card uses `switcher_kis.turn_on_with_timer`. |
@@ -160,7 +161,7 @@ The Switcher reports power but not energy. To create energy and cost sensors (al
 
 1. **Integral** helper from the power sensor → `sensor.boiler_energy` (kWh).
 2. **Utility Meter** helper on it with a monthly cycle → `sensor.boiler_energy_monthly`.
-3. Either set `price_per_kwh`, or add a template cost sensor and set `cost`.
+3. Set the price: an `input_number` helper in `price_entity` (you can change it from the card), a fixed `price_per_kwh`, or a template cost sensor in `cost`.
 
 Then set `energy: sensor.boiler_energy_monthly` (and optionally `energy_total: sensor.boiler_energy`). The chart fills in as statistics build up.
 
