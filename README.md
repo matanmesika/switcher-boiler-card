@@ -117,6 +117,7 @@ cost: sensor.boiler_cost_monthly
 | `cost` | — | Cost sensor. The card divides cost by energy to get the price per kWh. |
 | `price_entity` | — | An `input_number` (or `number` / `sensor`) holding the price per kWh. Shown in **Electric costs**; tap it to change the price. Wins over `price_per_kwh`. |
 | `price_per_kwh` | from `cost` / `energy` | Price per kWh. Overrides the calculated price. |
+| `costs` | off | Tick **Calculate electricity costs** in the card editor (admin only) to set up the cost sensors: the card uses the energy meter, monthly meter, price helper and monthly cost sensor you already have, and creates only the missing ones as normal helpers on the boiler's device (energy from the power sensor, a monthly utility meter, an `Electricity price` helper and a cost template sensor). It fills `energy_total`, `energy`, `price_entity` and `cost`; save the card to keep them. |
 | `timer` | — | A `timer` helper that your scripts start. The dial shows its time left. |
 | `run_script` | — | Script for timed runs. Receives `minutes`. Without it the card uses `switcher_kis.turn_on_with_timer`. |
 | `off_script` | — | Script for the power button when the boiler is on. Without it: `switch.turn_off`. |
