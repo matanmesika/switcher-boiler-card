@@ -359,3 +359,9 @@ test('setup also uses the sensors the card finds on the Switcher device by itsel
   assert.equal(cfg.power, 'sensor.h_power');
   assert.deepEqual({ ...plan(fake, cfg).energy_total }, { create: 'integration' });
 });
+
+test('messages use the house titles', () => {
+  const r = get('buildBoilerControl')({ entity: 'switch.h', timer: 'timer.t', reason: 'input_text.r' }, 'Switcher Touch', { notify: ['notify.p'] });
+  const titles = new Set([...JSON.stringify(r).matchAll(/"title":"([^"]*)"/g)].map((m) => m[1]));
+  assert.deepEqual([...titles], ['🚿 Boiler Notification']);
+});
