@@ -137,6 +137,7 @@ Open **Timer, scripts and automation** in the card editor (admin only), optional
 - uses the timer and scripts already set in the card, and creates only what is missing;
 - creates a **timer**, a **reason** helper (why the boiler turned on or off) and, when a water temperature sensor is set, a **max temperature** helper (50°C);
 - writes three scripts: **Run with timer** (any length, not only up to 150 minutes), **Turn off**, and **Scheduled run** (runs until the end of the Scheduler slot that just started, tag `schedule_tag`);
+- follows the device: on a Switcher, runs of up to 150 minutes also use the Switcher's own timer, so the boiler turns itself off even when Home Assistant is down; longer runs, and any other switch, turn on plainly and the Home Assistant timer ends them;
 - writes one automation, **&lt;name&gt; - Control & Safety**: it turns the boiler off when the timer or schedule ends or the water reaches the max temperature, does not heat water that is already hot, and, if you picked targets, sends a message when the boiler turns on and off (a title, one sentence, then the details on one line: timer, until, runtime, water temperature);
 - fills `timer`, `run_script`, `off_script`, `schedule_action` and `max_temperature`; save the card to keep them.
 
