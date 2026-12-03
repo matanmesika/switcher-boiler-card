@@ -167,12 +167,17 @@ test('price per kWh: the helper entity first, then the fixed price, then cost / 
   assert.equal(card._price(), 0.6);
 });
 
-test('everything you can tap glows on hover; the tab rows only change their background', () => {
+test('everything you can tap uses the shared hover (glow and light fill), like the other cards', () => {
   const css = get('STYLE');
-  assert.match(css, /--sb-glow:/);
-  for (const sel of ['.shutdown:hover', '.limit:hover', '.use:hover', '.sched:hover', '.days button:hover', '.price.link:hover']) assert.ok(css.includes(sel), sel);
-  assert.match(css, /\.subtabs button:hover \{ background:/);
-  assert.match(css, /\.nav button:hover \{[^}]*box-shadow: var\(--sb-glow\)/);
+  // Labels and boxes that are not buttons take the same hover value as the buttons.
+  for (const sel of ['.shutdown:hover', '.limit:hover', '.use:hover', '.sched:hover', '.price.link:hover']) assert.ok(css.includes(sel), sel);
+  assert.match(css, /\.price\.link:hover \{ box-shadow: var\(--card-hover\); \}/);
+  // No card-only tab hover: the tabs use the shared one.
+  assert.doesNotMatch(css, /\.nav button:hover/);
+  assert.doesNotMatch(css, /\.subtabs button:hover/);
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'dist', 'switcher-boiler-card.js'), 'utf8');
+  assert.match(src, /--card-hover: var\(--card-glow\), inset 0 0 0 999px/);
+  assert.match(src, /:focus-visible \{ outline: 2px solid var\(--primary-color\); outline-offset: 2px; \}/);
 });
 
 test('info boxes size their text from their own width, so labels stay inside the box', () => {
