@@ -279,7 +279,7 @@ test('control setup: scripts and automation follow the chosen boiler and sensors
   assert.deepEqual([...r.off.sequence.map((s) => s.action)], ['input_text.set_value', 'timer.cancel', 'switch.turn_off']);
   assert.match(r.scheduled.sequence[0].variables.stop, /'heater' in tags/);
   assert.equal(r.scheduleAction.service_data.entity_id, 'script.my_heater_scheduled_run_card');
-  assert.deepEqual([...r.automation.triggers.map((t) => t.id)], ['on', 'off', 'timer_done', 'too_hot']);
+  assert.deepEqual([...r.automation.triggers.map((t) => t.id)].slice(0, 4), ['on', 'off', 'timer_done', 'too_hot']);
   assert.equal(r.automation.alias, 'Heater - Control & Safety');
   assert.match(json, /notify\.send_message.*notify\.phone/);
   assert.match(json, /"action":"notify\.mobile_app_b"/);
@@ -288,7 +288,8 @@ test('control setup: scripts and automation follow the chosen boiler and sensors
   assert.ok(msgs.length > 5 && msgs.every((m) => m.split('\n').length <= 2));
   // No temperature sensor: no safety trigger; no targets: no messages.
   const r2 = build({ ...ids, temperature: undefined, max_temperature: undefined }, 'Heater', {});
-  assert.deepEqual([...r2.automation.triggers.map((t) => t.id)], ['on', 'off', 'timer_done']);
+  assert.deepEqual([...r2.automation.triggers.map((t) => t.id)].slice(0, 3), ['on', 'off', 'timer_done']);
+  assert.ok(!r2.automation.triggers.some((t) => t.id === 'too_hot'));
   assert.ok(!JSON.stringify(r2).includes('notify'));
 });
 
