@@ -279,7 +279,7 @@ test('control setup: scripts and automation follow the chosen boiler and sensors
   assert.deepEqual([...r.off.sequence.map((s) => s.action)], ['input_text.set_value', 'timer.cancel', 'switch.turn_off']);
   assert.match(r.scheduled.sequence[0].variables.stop, /'heater' in tags/);
   assert.equal(r.scheduleAction.service_data.entity_id, 'script.my_heater_scheduled_run_card');
-  assert.deepEqual([...r.automation.triggers.map((t) => t.id)].slice(0, 4), ['on', 'off', 'timer_done', 'too_hot']);
+  assert.deepEqual([...r.automation.triggers.map((t) => t.id)], ['on', 'off', 'timer_done', 'too_hot', 'sensor_lost', 'runtime_limit', 'failed_on', 'failed_off']);
   assert.equal(r.automation.alias, 'Heater - Control & Safety');
   assert.match(json, /notify\.send_message.*notify\.phone/);
   assert.match(json, /"action":"notify\.mobile_app_b"/);
@@ -288,8 +288,7 @@ test('control setup: scripts and automation follow the chosen boiler and sensors
   assert.ok(msgs.length > 5 && msgs.every((m) => m.split('\n').length <= 2));
   // No temperature sensor: no safety trigger; no targets: no messages.
   const r2 = build({ ...ids, temperature: undefined, max_temperature: undefined }, 'Heater', {});
-  assert.deepEqual([...r2.automation.triggers.map((t) => t.id)].slice(0, 3), ['on', 'off', 'timer_done']);
-  assert.ok(!r2.automation.triggers.some((t) => t.id === 'too_hot'));
+  assert.deepEqual([...r2.automation.triggers.map((t) => t.id)], ['on', 'off', 'timer_done', 'runtime_limit', 'failed_on', 'failed_off']);
   assert.ok(!JSON.stringify(r2).includes('notify'));
 });
 
@@ -381,4 +380,35 @@ test('scripts follow the device: a Switcher uses its own timer up to 150 minutes
   assert.match(JSON.stringify(plain.run), /"action":"switch\.turn_on"/);
   // A run the device ends a moment before the HA timer still counts as the timer's end.
   assert.match(JSON.stringify(sw.automation), /<= 90 %\}/);
+});
+
+test('safety: sensor lost, backup runtime limit and failed on/off follow the chosen boiler', () => {
+  const build = get('buildBoilerControl');
+  const ids = { entity: 'switch.h', timer: 'timer.t', reason: 'input_text.r', temperature: 'sensor.w', max_temperature: 'input_number.m', auto_shutdown: 'sensor.auto' };
+  const r = build(ids, 'Heater', { notify: ['notify.p'] }, () => true);
+  const trig = Object.fromEntries(r.automation.triggers.map((t) => [t.id, t]));
+  assert.equal(trig.sensor_lost.entity_id, 'sensor.w');
+  assert.deepEqual([...trig.sensor_lost.to], ['unavailable', 'unknown']);
+  // The device's own auto-off stays the limit; the backup waits 10 minutes past it, or 3 hours without one.
+  assert.match(trig.runtime_limit.for.minutes, /states\('sensor\.auto'\) \| int\(0\) \+ 10/);
+  assert.equal(build({ ...ids, auto_shutdown: undefined }, 'Heater', {}).automation.triggers.find((t) => t.id === 'runtime_limit').for.minutes, '180');
+  assert.match(trig.failed_on.value_template, /is_state\('switch\.h', 'off'\) and is_state\('timer\.t', 'active'\)/);
+  assert.match(trig.failed_off.value_template, /states\('input_text\.r'\) in \['timer_end'/);
+  const branches = r.automation.actions[0].choose;
+  const by = (id) => branches.find((b) => b.conditions[0].id === id);
+  // Sensor lost: stops the run; backup limit only for runs without a timer.
+  assert.deepEqual([...by('sensor_lost').sequence.map((s) => s.action || (s.if ? 'if' : ''))], ['input_text.set_value', 'if', 'switch.turn_off']);
+  assert.ok(by('runtime_limit').conditions.some((c) => c.entity_id === 'timer.t' && c.state === 'idle'));
+  // Failed off: tries again, then warns only if it is still on.
+  const off = by('failed_off').sequence;
+  assert.equal(off[0].action, 'switch.turn_off');
+  assert.equal(off[2].then[0].action, 'notify.send_message');
+  const json = JSON.stringify(r);
+  assert.match(json, /Heater did not turn on\./);
+  assert.match(json, /Heater turned off: its temperature sensor stopped reporting\./);
+  assert.match(json, /Heater turned off: it ran past its runtime limit\./);
+  // No temperature sensor: no sensor-lost safety.
+  const r2 = build({ ...ids, temperature: undefined, max_temperature: undefined }, 'Heater', { notify: ['notify.p'] });
+  assert.ok(!r2.automation.triggers.some((t) => t.id === 'sensor_lost'));
+  assert.ok(!JSON.stringify(r2).includes('sensor stopped reporting'));
 });
