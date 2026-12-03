@@ -365,3 +365,19 @@ test('messages use the house titles', () => {
   const titles = new Set([...JSON.stringify(r).matchAll(/"title":"([^"]*)"/g)].map((m) => m[1]));
   assert.deepEqual([...titles], ['🚿 Boiler Notification']);
 });
+
+test('scripts follow the device: a Switcher uses its own timer up to 150 minutes, other switches turn on plainly', () => {
+  const build = get('buildBoilerControl');
+  const ids = { entity: 'switch.h', timer: 'timer.t', reason: 'input_text.r' };
+  const sw = build({ ...ids, switcher: true }, 'Boiler', {});
+  const run = JSON.stringify(sw.run), sched = JSON.stringify(sw.scheduled);
+  assert.match(run, /switcher_kis\.turn_on_with_timer/);
+  assert.match(run, /<= 150/);
+  assert.match(run, /"default":\[\{"action":"switch\.turn_on"/);
+  assert.match(sched, /switcher_kis\.turn_on_with_timer/);
+  const plain = build(ids, 'Boiler', {});
+  assert.ok(!JSON.stringify(plain).includes('switcher_kis'));
+  assert.match(JSON.stringify(plain.run), /"action":"switch\.turn_on"/);
+  // A run the device ends a moment before the HA timer still counts as the timer's end.
+  assert.match(JSON.stringify(sw.automation), /<= 90 %\}/);
+});
