@@ -312,7 +312,7 @@ test('control setup on a new boiler creates the timer, helpers, scripts and auto
   const ensure = get('ensureBoilerControl');
   const posted = {};
   const fake = {
-    user: { is_admin: true }, devices: { d: { name: 'Heater' } }, entities: { 'switch.h': { device_id: 'd' } },
+    user: { is_admin: true }, devices: { d: { name: 'Heater' } }, entities: { 'switch.h': { entity_id: 'switch.h', device_id: 'd' } },
     states: { 'switch.h': { state: 'off', attributes: {} }, 'sensor.t': { state: '30', attributes: {} } },
     callWS: async (m) => {
       const id = { 'timer/create': 'heater_timer', 'input_text/create': 'heater_reason', 'input_number/create': 'heater_max_temperature' }[m.type];
@@ -335,4 +335,27 @@ test('control setup on a new boiler creates the timer, helpers, scripts and auto
   assert.equal(r.config.schedule_action.service_data.entity_id, 'script.h_scheduled_run_card');
   assert.deepEqual(Object.keys(posted).sort(), ['config/automation/config/switcher_boiler_card_h', 'config/script/config/h_off_card', 'config/script/config/h_run_timer_card', 'config/script/config/h_scheduled_run_card']);
   assert.equal(posted['config/automation/config/switcher_boiler_card_h'].alias, 'Heater - Control & Safety');
+});
+
+test('setup also uses the sensors the card finds on the Switcher device by itself', async () => {
+  const ensure = get('ensureBoilerControl');
+  const posted = {};
+  const fake = {
+    user: { is_admin: true }, devices: { d: { name: 'Heater' } },
+    entities: { 'switch.h': { entity_id: 'switch.h', device_id: 'd' }, 'sensor.h_auto_off': { entity_id: 'sensor.h_auto_off', device_id: 'd', translation_key: 'auto_off' }, 'sensor.h_power': { entity_id: 'sensor.h_power', device_id: 'd' } },
+    states: { 'switch.h': { state: 'off', attributes: {} }, 'sensor.h_auto_off': { state: '120', attributes: {} }, 'sensor.h_power': { state: '0', attributes: { device_class: 'power' } } },
+    callWS: async (m) => {
+      const id = { 'timer/create': 'heater_timer', 'input_text/create': 'heater_reason' }[m.type];
+      if (id) { fake.states[`${m.type.split('/')[0]}.${id}`] = { state: '', attributes: { friendly_name: m.name } }; return { id }; }
+      return {};
+    },
+    callApi: async (method, url, body) => { if (method === 'GET') throw new Error('not found'); posted[url] = body; const [, kind, , id] = url.split('/'); fake.states[`${kind}.${id}`] = { state: 'off', attributes: { id } }; return {}; },
+  };
+  await ensure(fake, { entity: 'switch.h', control: { notify: ['notify.p'] } });
+  assert.match(JSON.stringify(posted['config/automation/config/switcher_boiler_card_h']), /sensor\.h_auto_off/);
+  // The cost setup sees the detected power sensor too.
+  const plan = get('planCostSensors');
+  const cfg = { ...get('detectSwitcher')(fake, 'switch.h'), entity: 'switch.h' };
+  assert.equal(cfg.power, 'sensor.h_power');
+  assert.deepEqual({ ...plan(fake, cfg).energy_total }, { create: 'integration' });
 });
