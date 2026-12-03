@@ -267,3 +267,72 @@ test('the once-a-second tick redraws only while the boiler is on, and only what 
   setText(el, 'a'); setText(el, 'b');
   assert.equal(el.writes, 1, 'an unchanged text is not written');
 });
+
+test('control setup: scripts and automation follow the chosen boiler and sensors', () => {
+  const build = get('buildBoilerControl');
+  const ids = { entity: 'switch.my_heater', timer: 'timer.my_heater_timer', reason: 'input_text.my_heater_reason', temperature: 'sensor.water', max_temperature: 'input_number.max', auto_shutdown: 'sensor.auto' };
+  const r = build(ids, 'Heater', { notify: ['notify.phone', 'notify.mobile_app_b'], tag: 'heater', scheduledId: 'my_heater_scheduled_run_card' }, (t) => t === 'notify.phone');
+  const json = JSON.stringify(r);
+  assert.ok(!/boiler_switcher|thr316/.test(json), 'nothing of another boiler');
+  assert.deepEqual([...r.run.sequence.map((s) => s.action)], ['input_text.set_value', 'timer.start', 'switch.turn_on']);
+  assert.equal(r.run.sequence[2].target.entity_id, 'switch.my_heater');
+  assert.deepEqual([...r.off.sequence.map((s) => s.action)], ['input_text.set_value', 'timer.cancel', 'switch.turn_off']);
+  assert.match(r.scheduled.sequence[0].variables.stop, /'heater' in tags/);
+  assert.equal(r.scheduleAction.service_data.entity_id, 'script.my_heater_scheduled_run_card');
+  assert.deepEqual([...r.automation.triggers.map((t) => t.id)], ['on', 'off', 'timer_done', 'too_hot']);
+  assert.equal(r.automation.alias, 'Heater - Control & Safety');
+  assert.match(json, /notify\.send_message.*notify\.phone/);
+  assert.match(json, /"action":"notify\.mobile_app_b"/);
+  // Messages: a sentence, then the details on one line.
+  const msgs = [...json.matchAll(/"message":"((?:[^"\\]|\\.)*)"/g)].map((m) => JSON.parse(`"${m[1]}"`));
+  assert.ok(msgs.length > 5 && msgs.every((m) => m.split('\n').length <= 2));
+  // No temperature sensor: no safety trigger; no targets: no messages.
+  const r2 = build({ ...ids, temperature: undefined, max_temperature: undefined }, 'Heater', {});
+  assert.deepEqual([...r2.automation.triggers.map((t) => t.id)], ['on', 'off', 'timer_done']);
+  assert.ok(!JSON.stringify(r2).includes('notify'));
+});
+
+test('control setup adds nothing next to an automation that already runs the timer', async () => {
+  const ensure = get('ensureBoilerControl');
+  const posted = [];
+  const fake = {
+    user: { is_admin: true }, devices: {}, entities: {},
+    states: { 'switch.b': { state: 'off', attributes: {} }, 'timer.b': { state: 'idle', attributes: {} }, 'script.run': { state: 'off', attributes: {} }, 'script.off': { state: 'off', attributes: {} },
+      'automation.mine': { state: 'on', attributes: { id: '1', friendly_name: 'Boiler - Control & Safety' } } },
+    callWS: async (m) => (m.type === 'search/related' ? { automation: ['automation.mine'] } : {}),
+    callApi: async (method, url, body) => { if (method === 'POST') posted.push(url); if (url === 'config/automation/config/1') return { description: 'my own' }; throw new Error('not found'); },
+  };
+  const r = await ensure(fake, { entity: 'switch.b', timer: 'timer.b', run_script: 'script.run', off_script: 'script.off' });
+  assert.deepEqual({ ...r.config }, {});
+  assert.equal(posted.length, 0);
+  assert.match(r.log[0], /Already set up: Boiler - Control & Safety/);
+});
+
+test('control setup on a new boiler creates the timer, helpers, scripts and automation and links them', async () => {
+  const ensure = get('ensureBoilerControl');
+  const posted = {};
+  const fake = {
+    user: { is_admin: true }, devices: { d: { name: 'Heater' } }, entities: { 'switch.h': { device_id: 'd' } },
+    states: { 'switch.h': { state: 'off', attributes: {} }, 'sensor.t': { state: '30', attributes: {} } },
+    callWS: async (m) => {
+      const id = { 'timer/create': 'heater_timer', 'input_text/create': 'heater_reason', 'input_number/create': 'heater_max_temperature' }[m.type];
+      if (id) { fake.states[`${m.type.split('/')[0]}.${id}`] = { state: '', attributes: { friendly_name: m.name } }; return { id }; }
+      return {};
+    },
+    callApi: async (method, url, body) => {
+      if (method === 'GET') throw new Error('not found');
+      posted[url] = body;
+      const [, kind, , id] = url.split('/');
+      fake.states[`${kind}.${id}`] = { state: 'off', attributes: { id } };
+      return {};
+    },
+  };
+  const r = await ensure(fake, { entity: 'switch.h', temperature: 'sensor.t', control: { notify: ['notify.p'] } });
+  assert.deepEqual({ ...r.config, schedule_action: undefined }, {
+    timer: 'timer.heater_timer', max_temperature: 'input_number.heater_max_temperature',
+    run_script: 'script.h_run_timer_card', off_script: 'script.h_off_card', schedule_action: undefined,
+  });
+  assert.equal(r.config.schedule_action.service_data.entity_id, 'script.h_scheduled_run_card');
+  assert.deepEqual(Object.keys(posted).sort(), ['config/automation/config/switcher_boiler_card_h', 'config/script/config/h_off_card', 'config/script/config/h_run_timer_card', 'config/script/config/h_scheduled_run_card']);
+  assert.equal(posted['config/automation/config/switcher_boiler_card_h'].alias, 'Heater - Control & Safety');
+});
