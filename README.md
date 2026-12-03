@@ -130,9 +130,21 @@ cost: sensor.boiler_cost_monthly
 
 Theme variables: `switcher-accent` (default `#ec6650`) and `switcher-height` (page height, default `560px`).
 
+## Timer, scripts and automation, made by the card
+
+Open **Timer, scripts and automation** in the card editor (admin only), optionally pick where to send on/off messages, and tick **Create what is missing now**. For the boiler you chose, the card:
+
+- uses the timer and scripts already set in the card, and creates only what is missing;
+- creates a **timer**, a **reason** helper (why the boiler turned on or off) and, when a water temperature sensor is set, a **max temperature** helper (50°C);
+- writes three scripts: **Run with timer** (any length, not only up to 150 minutes), **Turn off**, and **Scheduled run** (runs until the end of the Scheduler slot that just started, tag `schedule_tag`);
+- writes one automation, **&lt;name&gt; - Control & Safety**: it turns the boiler off when the timer or schedule ends or the water reaches the max temperature, does not heat water that is already hot, and, if you picked targets, sends a message when the boiler turns on and off (a title, one sentence, then the details on one line: timer, until, runtime, water temperature);
+- fills `timer`, `run_script`, `off_script`, `schedule_action` and `max_temperature`; save the card to keep them.
+
+If another automation already runs the boiler with the timer and scripts set in the card, nothing is added next to it. Running the setup again updates only what the card made itself.
+
 ## Advanced: your own scripts and automations
 
-Use scripts if your own automations should handle every run, for example to send notifications, block runs when the water is already hot, or allow runs longer than 150 minutes. [examples/helpers.yaml](examples/helpers.yaml) has everything ready to paste:
+Prefer your own? Use scripts if your own automations should handle every run, for example to send notifications, block runs when the water is already hot, or allow runs longer than 150 minutes. [examples/helpers.yaml](examples/helpers.yaml) has everything ready to paste:
 
 | Helper | What it does |
 | --- | --- |
