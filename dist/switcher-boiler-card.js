@@ -4,7 +4,7 @@
 // sensors and uses the integration's timer service. Optional scripts let your own
 // automations handle runs. Schedules use the Scheduler integration; history and costs
 // come from the recorder.
-const CARD_VERSION = '1.0.19';
+const CARD_VERSION = '1.0.20';
 // Brand logos shipped with the card, chosen by the device's manufacturer (logo: none hides it, logo: <url> overrides).
 const BRAND_LOGOS = {
   switcher: 'data:image/webp;base64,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',
@@ -943,6 +943,185 @@ async function ensureCostSensors(hass, config) {
   return { config: out, log };
 }
 
+// ---------- Control setup (from the editor): timer, scripts and a control & safety automation ----------
+// Like the cost setup: uses what the card is already given or what exists, creates only what is missing, never a
+// second automation next to one that already runs this boiler's timer. Everything it makes is a normal HA helper,
+// script or automation, named after the boiler, and says it was made by this card.
+const SB_MARK = 'Made by the Switcher Boiler card.';
+const sbObj = (id) => String(id || '').split('.')[1] || 'boiler';
+const sbBase = (hass, config) => {
+  const dev = hass?.devices?.[hass?.entities?.[config.entity]?.device_id];
+  return (config.name || dev?.name_by_user || dev?.name || 'Boiler').trim();
+};
+const SB_DUR = (secs) => `{{ '%02d:%02d:%02d' | format((${secs}) // 3600, ((${secs}) % 3600) // 60, (${secs}) % 60) }}`;
+
+/** The two scripts, the scheduled-run script and the automation for one boiler. Pure.
+    ids: entity, timer, reason, temperature?, max_temperature?, auto_shutdown?; opts: { notify: [], tag }. */
+function buildBoilerControl(ids, base, opts = {}, isEntity = () => false) {
+  const sw = { entity_id: ids.entity }, tm = { entity_id: ids.timer }, rs = { entity_id: ids.reason };
+  const reason = (value) => ({ action: 'input_text.set_value', target: rs, data: { value } });
+  const tag = opts.tag || 'boiler';
+  const targets = [].concat(opts.notify ?? []).filter(Boolean);
+  const title = `🚿 ${base}`;
+  // A title, one sentence, then the details on one line ("Runtime: … · Water: …").
+  const send = (sentence, details) => targets.map((t) => {
+    const message = details ? `${sentence}\n${details}` : sentence;
+    return isEntity(t)
+      ? { action: 'notify.send_message', target: { entity_id: t }, data: { title, message }, continue_on_error: true }
+      : { action: t, data: { title, message }, continue_on_error: true };
+  });
+  const hasTemp = !!(ids.temperature && ids.max_temperature);
+  const water = ids.temperature ? `{% if is_number(states('${ids.temperature}')) %} · Water: {{ states('${ids.temperature}') | float | round(1) }}°C{% endif %}` : '';
+  const run = {
+    alias: `${base} - Run with timer`,
+    description: `Turns ${base} on for the given minutes; the timer turns it off. ${SB_MARK}`,
+    icon: 'mdi:water-boiler', mode: 'restart',
+    fields: { minutes: { name: 'Minutes', required: true, default: 30, selector: { number: { min: 1, max: 1440, step: 1, unit_of_measurement: 'min' } } } },
+    sequence: [
+      reason('timer'),
+      { action: 'timer.start', target: tm, data: { duration: SB_DUR('(minutes | int(30)) * 60') } },
+      { action: 'switch.turn_on', target: sw },
+    ],
+  };
+  const off = {
+    alias: `${base} - Turn off`,
+    description: `Turns ${base} off and stops its timer. ${SB_MARK}`,
+    icon: 'mdi:water-boiler-off', mode: 'single',
+    sequence: [
+      reason('manual'),
+      { action: 'timer.cancel', target: tm },
+      { action: 'switch.turn_off', target: sw },
+    ],
+  };
+  // Started by a Scheduler slot tagged with the card's tag: runs until that slot ends, however long it is.
+  const slotEnd = `{% set fired = now().strftime('%H:%M') %}{% set ns = namespace(stop='') %}`
+    + `{% for s in states.switch | selectattr('entity_id', 'match', '^switch[.]schedule_') %}`
+    + `{% set tags = s.attributes.get('tags', []) %}{% set tags = [tags] if tags is string else tags %}`
+    + `{% set slots = s.attributes.get('timeslots', []) %}{% set slots = slots.split(',') if slots is string else slots %}`
+    + `{% if '${tag}' in tags and ns.stop == '' %}{% for slot in slots %}{% set p = (slot | string | trim).split(' - ') %}`
+    + `{% if p | count == 2 and (p[0] | trim)[:5] == fired %}{% set ns.stop = p[1] | trim %}{% endif %}{% endfor %}{% endif %}{% endfor %}{{ ns.stop }}`;
+  const scheduled = {
+    alias: `${base} - Scheduled run`,
+    description: `Runs ${base} until the end of the Scheduler time slot (tag "${tag}") that just started. ${SB_MARK}`,
+    icon: 'mdi:calendar-clock', mode: 'restart',
+    sequence: [
+      { variables: { stop: slotEnd } },
+      { variables: { secs: "{% if stop %}{% set a = now() %}{% set b = today_at(stop) %}{% set b = b + timedelta(days=1) if b <= a else b %}{{ (as_timestamp(b) - as_timestamp(a)) | int }}{% else %}0{% endif %}" } },
+      { if: [{ condition: 'template', value_template: '{{ secs | int > 0 }}' }],
+        then: [reason('scheduled'), { action: 'timer.start', target: tm, data: { duration: SB_DUR('secs | int') } }, { action: 'switch.turn_on', target: sw }],
+        else: [{ stop: 'No time slot of this boiler started now' }] },
+    ],
+  };
+  const triggers = [
+    { trigger: 'state', entity_id: ids.entity, from: 'off', to: 'on', id: 'on' },
+    { trigger: 'state', entity_id: ids.entity, from: 'on', to: 'off', id: 'off' },
+    { trigger: 'event', event_type: 'timer.finished', event_data: { entity_id: ids.timer }, id: 'timer_done' },
+  ];
+  if (hasTemp) triggers.push({ trigger: 'template', value_template: `{{ is_number(states('${ids.temperature}')) and states('${ids.temperature}') | float >= states('${ids.max_temperature}') | float(50) }}`, id: 'too_hot' });
+  const stopTimer = { if: [{ condition: 'state', entity_id: ids.timer, state: 'active' }], then: [{ action: 'timer.cancel', target: tm }] };
+  const until = `{{ as_timestamp(state_attr('${ids.timer}', 'finishes_at')) | timestamp_custom('%H:%M') }}`;
+  const onBranch = [
+    { delay: '00:00:02' },
+    { condition: 'state', entity_id: ids.entity, state: 'on' },
+    { choose: [
+      ...(hasTemp ? [{ conditions: [{ condition: 'template', value_template: `{{ is_number(states('${ids.temperature}')) and states('${ids.temperature}') | float >= states('${ids.max_temperature}') | float(50) }}` }],
+        sequence: [reason('blocked'), stopTimer, { action: 'switch.turn_off', target: sw }] }] : []),
+      { conditions: [{ condition: 'state', entity_id: ids.timer, state: 'active' }, { condition: 'state', entity_id: ids.reason, state: 'scheduled' }],
+        sequence: send(`${base} turned on by its schedule.`, `Until: ${until}${water}`) },
+      { conditions: [{ condition: 'state', entity_id: ids.timer, state: 'active' }],
+        sequence: [reason('timer'), ...send(`${base} turned on.`, `Timer: {{ state_attr('${ids.timer}', 'duration') }} · Until: ${until}${water}`)] },
+    ], default: [reason('manual'), ...send(`${base} was turned on by hand.`, water ? water.replace(' · ', '') : '')] },
+  ];
+  const runtime = "{% set s = (as_timestamp(trigger.to_state.last_changed) - as_timestamp(trigger.from_state.last_changed)) | int(0) %}{% set m = s // 60 %}{{ (m // 60 ~ ' h ' if m >= 60 else '') ~ (m % 60) ~ ' min' }}";
+  const offMsg = (reasonValue, sentence) => ({ conditions: [{ condition: 'template', value_template: `{{ why == '${reasonValue}' }}` }], sequence: send(sentence, `Runtime: {{ runtime }}${water}`) });
+  const autoOff = ids.auto_shutdown ? [{
+    conditions: [{ condition: 'template', value_template: `{{ why in ['manual', 'timer', 'scheduled'] and (states('${ids.auto_shutdown}') | float(0)) > 0 and (as_timestamp(trigger.to_state.last_changed) - as_timestamp(trigger.from_state.last_changed)) >= (states('${ids.auto_shutdown}') | float(0)) * 60 - 90 }}` }],
+    sequence: send(`${base} turned itself off at its auto-off limit.`, `Runtime: {{ runtime }}${water}`),
+  }] : [];
+  const offBranch = [
+    { variables: { why: `{{ states('${ids.reason}') }}`, runtime } },
+    stopTimer,
+    ...(targets.length ? [{ choose: [
+      offMsg('timer_end', `${base} turned off: its timer finished.`),
+      offMsg('scheduled_end', `${base} turned off: its schedule finished.`),
+      ...(hasTemp ? [offMsg('too_hot', `${base} turned off: the water reached {{ states('${ids.max_temperature}') | int(50) }}°C.`),
+        { conditions: [{ condition: 'template', value_template: "{{ why == 'blocked' }}" }], sequence: send(`${base} was not heated: the water was already hot.`, water.replace(' · ', '')) }] : []),
+      ...autoOff,
+      offMsg('timer', `${base} was turned off before its timer finished.`),
+      offMsg('scheduled', `${base} was turned off before its schedule ended.`),
+    ], default: send(`${base} was turned off.`, `Runtime: {{ runtime }}${water}`) }] : []),
+    reason('idle'),
+  ];
+  const automation = {
+    alias: `${base} - Control & Safety`,
+    description: `Turns ${base} off when its timer or schedule ends${hasTemp ? ' or the water is hot enough' : ''}${targets.length ? ', and tells ' + targets.join(', ') + ' when it turns on and off' : ''}. ${SB_MARK}`,
+    mode: 'queued', max: 10,
+    triggers,
+    conditions: [],
+    actions: [{ choose: [
+      { conditions: [{ condition: 'trigger', id: 'on' }], sequence: onBranch },
+      { conditions: [{ condition: 'trigger', id: 'timer_done' }, { condition: 'state', entity_id: ids.entity, state: 'on' }],
+        sequence: [{ if: [{ condition: 'state', entity_id: ids.reason, state: 'scheduled' }], then: [reason('scheduled_end')], else: [reason('timer_end')] }, { action: 'switch.turn_off', target: sw }] },
+      ...(hasTemp ? [{ conditions: [{ condition: 'trigger', id: 'too_hot' }, { condition: 'state', entity_id: ids.entity, state: 'on' }],
+        sequence: [reason('too_hot'), stopTimer, { action: 'switch.turn_off', target: sw }] }] : []),
+      { conditions: [{ condition: 'trigger', id: 'off' }], sequence: offBranch },
+    ] }],
+  };
+  return { run, off, scheduled, automation, scheduleAction: { service: 'script.turn_on', service_data: { entity_id: `script.${opts.scheduledId}` } } };
+}
+
+/** Uses or creates the timer, helpers, scripts and the automation. Returns the config fields to set and a line each. */
+async function ensureBoilerControl(hass, config) {
+  const base = sbBase(hass, config), obj = sbObj(config.entity);
+  const states = hass.states ?? {};
+  const out = {}, log = [];
+  const ours = async (kind, id) => { try { const c = await hass.callApi('GET', `config/${kind}/config/${id}`); return String(c.description || '').includes(SB_MARK) ? c : null; } catch { return undefined; } };
+  const waitFor = async (id) => { for (let i = 0; i < 20 && !hass.states?.[id]; i++) await new Promise((r) => setTimeout(r, 300)); return id; };
+  // Already run by another automation (it uses this boiler's timer)? Then nothing is added next to it.
+  if (config.timer && states[config.timer]) {
+    const rel = await hass.callWS({ type: 'search/related', item_type: 'entity', item_id: config.timer }).catch(() => ({}));
+    const others = [];
+    for (const a of rel.automation ?? []) { const cfg = await hass.callApi('GET', `config/automation/config/${states[a]?.attributes?.id}`).catch(() => null); if (!cfg || !String(cfg.description || '').includes(SB_MARK)) others.push(states[a]?.attributes?.friendly_name || a); }
+    if (others.length && config.run_script && config.off_script) {
+      log.push(`Already set up: ${others.join(', ')} runs this boiler with ${config.timer}, ${config.run_script} and ${config.off_script}. Nothing was added.`);
+      return { config: {}, log };
+    }
+  }
+  // Timer
+  if (config.timer && states[config.timer]) { out.timer = config.timer; log.push(`Timer: ${config.timer} (in use)`); }
+  else { const made = await hass.callWS({ type: 'timer/create', name: `${base} timer`, icon: 'mdi:timer-outline', restore: true }); out.timer = await waitFor(`timer.${made.id}`); log.push(`Timer: ${out.timer} (created)`); }
+  // Why it turned on or off, for the messages and the timer/schedule ends.
+  let reasonEntity = Object.keys(states).find((e) => e.startsWith('input_text.') && states[e].attributes.friendly_name === `${base} reason`);
+  if (reasonEntity) log.push(`Reason helper: ${reasonEntity} (found)`);
+  else { const made = await hass.callWS({ type: 'input_text/create', name: `${base} reason`, max: 32, icon: 'mdi:information-outline' }); reasonEntity = await waitFor(`input_text.${made.id}`); log.push(`Reason helper: ${reasonEntity} (created)`); }
+  // Max temperature, when the card knows the water temperature.
+  if (config.temperature && !config.max_temperature) {
+    const made = await hass.callWS({ type: 'input_number/create', name: `${base} max temperature`, min: 30, max: 80, step: 1, initial: 50, mode: 'slider', unit_of_measurement: '°C', icon: 'mdi:thermometer-high' });
+    out.max_temperature = await waitFor(`input_number.${made.id}`); log.push(`Max temperature: ${out.max_temperature} (created, 50°C)`);
+  }
+  const ids = { entity: config.entity, timer: out.timer, reason: reasonEntity, temperature: config.temperature, max_temperature: out.max_temperature ?? config.max_temperature, auto_shutdown: config.auto_shutdown };
+  const sid = { run: `${obj}_run_timer_card`, off: `${obj}_off_card`, scheduled: `${obj}_scheduled_run_card` };
+  const built = buildBoilerControl(ids, base, { notify: config.control?.notify, tag: config.schedule_tag || 'boiler', scheduledId: sid.scheduled }, (t) => !!hass.states[t]);
+  // Scripts: the card's own are written (again); scripts picked in the editor stay as they are.
+  for (const [key, field, script] of [['run', 'run_script', built.run], ['off', 'off_script', built.off], ['scheduled', null, built.scheduled]]) {
+    if (field && config[field] && states[config[field]] && !(await ours('script', sbObj(config[field])))) { log.push(`${script.alias}: ${config[field]} (in use)`); continue; }
+    const had = await ours('script', sid[key]);
+    await hass.callApi('POST', `config/script/config/${sid[key]}`, script);
+    const id = await waitFor(`script.${sid[key]}`);
+    if (field) out[field] = id;
+    log.push(`${script.alias}: ${id} (${had ? 'updated' : 'created'})`);
+  }
+  out.schedule_action = built.scheduleAction;
+  // Automation
+  const aid = `switcher_boiler_card_${obj}`;
+  const had = await ours('automation', aid);
+  await hass.callApi('POST', `config/automation/config/${aid}`, built.automation);
+  let ent;
+  for (let i = 0; i < 20 && !ent; i++) { ent = Object.keys(hass.states).find((e) => e.startsWith('automation.') && hass.states[e].attributes?.id === aid); if (!ent) await new Promise((r) => setTimeout(r, 300)); }
+  log.push(`${built.automation.alias}: ${ent ?? aid} (${had ? 'updated' : 'created'})`);
+  return { config: out, log };
+}
+
 const SB_ENT = (domain) => ({ entity: { domain } });
 const SB_SCHEMA = [
   { name: 'entity', required: true, selector: SB_ENT('switch') },
@@ -975,7 +1154,18 @@ const SB_SCHEMA = [
     { name: 'cost', selector: SB_ENT('sensor') },
   ] },
 ];
-const SB_LABELS = { entity: 'Boiler switch', name: 'Name', logo: 'Logo (optional, local URL)', temperature: 'Water temperature sensor', current: 'Current sensor (A)', power: 'Power sensor (W)', remaining: 'Shutdown time / remaining time sensor', auto_shutdown: 'Auto-off sensor', max_temperature: 'Max temperature (input_number / number)', energy: 'Energy sensor (monthly)', energy_total: 'Energy sensor (total)', cost: 'Cost sensor', timer: 'Timer', run_script: 'Run script', off_script: 'Off script', schedule_tag: 'Schedule tag', price_entity: 'Price per kWh helper (input_number, editable from the card)', price_per_kwh: 'Price per kWh', dial_max: 'Minutes per dial turn', max_minutes: 'Longest timer (default: Auto Shutdown)', history_days: 'History days', costs: 'Calculate electricity costs (creates the missing cost sensors)' };
+/** Where messages can go: the notify entities and the notify services of this Home Assistant. */
+const sbNotifyTargets = (hass) => [
+  ...Object.keys(hass?.states ?? {}).filter((id) => id.startsWith('notify.')).map((id) => ({ value: id, label: hass.states[id].attributes.friendly_name || id })),
+  ...Object.keys(hass?.services?.notify ?? {}).filter((x) => x !== 'send_message').map((x) => ({ value: `notify.${x}`, label: `notify.${x}` })),
+];
+const sbSchema = (hass) => [...SB_SCHEMA,
+  { type: 'expandable', name: 'control', title: 'Timer, scripts and automation', icon: 'mdi:script-text-play-outline', schema: [
+    { name: 'notify', selector: { select: { multiple: true, mode: 'dropdown', custom_value: true, options: sbNotifyTargets(hass) } } },
+    { name: 'make', selector: { boolean: {} } },
+  ] },
+];
+const SB_LABELS = { entity: 'Boiler switch', name: 'Name', logo: 'Logo (optional, local URL)', temperature: 'Water temperature sensor', current: 'Current sensor (A)', power: 'Power sensor (W)', remaining: 'Shutdown time / remaining time sensor', auto_shutdown: 'Auto-off sensor', max_temperature: 'Max temperature (input_number / number)', energy: 'Energy sensor (monthly)', energy_total: 'Energy sensor (total)', cost: 'Cost sensor', timer: 'Timer', run_script: 'Run script', off_script: 'Off script', schedule_tag: 'Schedule tag', price_entity: 'Price per kWh helper (input_number, editable from the card)', price_per_kwh: 'Price per kWh', dial_max: 'Minutes per dial turn', max_minutes: 'Longest timer (default: Auto Shutdown)', history_days: 'History days', costs: 'Calculate electricity costs (creates the missing cost sensors)', control: 'Timer, scripts and automation', notify: 'Send on/off messages to (optional)', make: 'Create what is missing now: timer, run and off scripts, scheduled run, control & safety automation' };
 class SwitcherBoilerCardEditor extends HTMLElement {
   setConfig(config) { this._config = { ...config }; this._render(); }
   set hass(hass) { this._hass = hass; if (this.style) this.style.colorScheme = hass?.themes?.darkMode ? "dark" : "light"; this._render(); }
@@ -988,10 +1178,16 @@ class SwitcherBoilerCardEditor extends HTMLElement {
         const value = { ...ev.detail.value };
         Object.keys(value).forEach(k => { if (value[k] === '' || value[k] === undefined || value[k] === null) delete value[k]; });
         const turnedOn = value.costs === true && this._config.costs !== true;
+        const make = value.control?.make === true && !this._busy;
+        if (value.control) {
+          const c = Object.fromEntries(Object.entries(value.control).filter(([k, x]) => k !== 'make' && !(Array.isArray(x) ? !x.length : x === '' || x == null)));
+          if (Object.keys(c).length) value.control = c; else delete value.control;
+        }
         this._config = { ...this._config, ...value };
         Object.keys(this._config).forEach(k => { if (k in SB_LABELS && !(k in value)) delete this._config[k]; });
         this._changed();
         if (turnedOn) this._setupCosts();
+        if (make) this._setupControl();
       });
       this.appendChild(this._form);
       this._status = document.createElement('div');
@@ -999,10 +1195,28 @@ class SwitcherBoilerCardEditor extends HTMLElement {
       this.appendChild(this._status);
     }
     this._form.hass = this._hass;
-    this._form.schema = SB_SCHEMA;
-    this._form.data = this._config;
+    this._form.schema = sbSchema(this._hass);
+    this._form.data = { ...this._config, control: { ...(this._config.control ?? {}), make: false } };
   }
   _changed() { this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._config }, bubbles: true, composed: true })); }
+  /** "Create what is missing now": the timer, the scripts and the control & safety automation for this boiler. */
+  async _setupControl() {
+    if (this._busy) return;
+    if (!this._hass?.user?.is_admin) { this._status.textContent = 'Only an admin can create scripts and automations.'; this._render(); return; }
+    if (!this._config.entity) { this._status.textContent = 'Pick the boiler switch first.'; this._render(); return; }
+    this._busy = true;
+    this._status.textContent = 'Setting up the timer, scripts and automation…';
+    try {
+      const { config, log } = await ensureBoilerControl(this._hass, this._config);
+      this._config = { ...this._config, ...config };
+      this._changed();
+      this._status.textContent = `${log.join('\n')}${Object.keys(config).length ? '\nSave the card to keep these.' : ''}`;
+    } catch (error) {
+      this._status.textContent = `Could not set them up: ${error?.message ?? error}`;
+    }
+    this._busy = false;
+    this._render();
+  }
   /** Ticking "Calculate electricity costs": use the sensors that exist and create the missing ones. */
   async _setupCosts() {
     if (this._busy) return;
