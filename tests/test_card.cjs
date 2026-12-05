@@ -412,3 +412,29 @@ test('safety: sensor lost, backup runtime limit and failed on/off follow the cho
   assert.ok(!r2.automation.triggers.some((t) => t.id === 'sensor_lost'));
   assert.ok(!JSON.stringify(r2).includes('sensor stopped reporting'));
 });
+
+test('letting go of the knob on a new time starts the boiler; a tap without turning does nothing', () => {
+  const card = new (elements.get('switcher-boiler-card'))();
+  const on = {};
+  const knob = { addEventListener: (type, fn) => { on[type] = fn; }, setPointerCapture() {} };
+  const dial = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 200, height: 200 }) };
+  card._root = { querySelector: (sel) => (sel === '.dial' ? dial : sel === '.knob' ? knob : null) };
+  card._config = { entity: 'switch.boiler', dial_max: 60 };
+  card._hass = hass;
+  card._renderHome = () => {};
+  const runs = [];
+  card._run = (minutes) => runs.push(minutes);
+  card._selected = 0;
+  card._dial();
+  const at = (x, y) => ({ clientX: x, clientY: y, pointerId: 1, preventDefault() {} });
+  // A tap on the knob at 12 o'clock: no change, nothing starts.
+  on.pointerdown(at(100, 0)); on.pointerup();
+  assert.deepEqual(runs, []);
+  // Turn a quarter (15 minutes) and let go: the boiler starts for 15 minutes, though it was off.
+  on.pointerdown(at(100, 0)); on.pointermove(at(200, 100)); on.pointerup();
+  assert.equal(hass.states['switch.boiler'].state, 'off');
+  assert.deepEqual(runs, [15]);
+  // Back to zero and let go: nothing starts.
+  on.pointerdown(at(200, 100)); on.pointermove(at(100, 0)); on.pointerup();
+  assert.deepEqual(runs, [15]);
+});
