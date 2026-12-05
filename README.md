@@ -29,7 +29,7 @@ Captured from the card with data from a real Home Assistant installation (Switch
 
 ## Features
 
-- **Timer dial, like the app.** Drag the knob to set the time. One full turn is 60 minutes, and you can keep turning for longer runs. Completed turns stay on the dial as a faint ring with a **+1h / +2h** badge, and the knob's arrow points the way you're turning. While the boiler runs, the dial shows the time left. Letting go of the knob restarts the run with the new time.
+- **Timer dial, like the app.** Drag the knob to set the time. One full turn is 60 minutes, and you can keep turning for longer runs. Completed turns stay on the dial as a faint ring with a **+1h / +2h** badge, and the knob's arrow points the way you're turning. While the boiler runs, the dial shows the time left. Letting go of the knob starts the boiler for the time you set, or restarts a run with the new time.
 - **Power button:** turns the boiler on for the chosen time, or off.
 - **Info row:** Auto Shutdown (tap to change it on the device), Max Temperature (optional, tap to change it), water temperature, current and power. Tap any value for its history.
 - **Schedule:** weekly schedules with start and end times and days. Add, edit, delete, and switch each one on or off.
