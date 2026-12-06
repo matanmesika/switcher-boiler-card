@@ -109,7 +109,7 @@ const STYLE = `
   .head.logo .ttl { text-align: start; }
   .head.logo .title { font-size: var(--card-title-size, 1.1rem); font-weight: var(--card-title-weight, 500); }
   .head.logo small { display: block; }
-  /* Solar collector valve (optional): a chip at the top corner; the title keeps its centre. */
+  /* Heating source (optional): a chip at the top corner, Solar or Electric; the title keeps its centre. */
   .head.has-solar { padding-inline: 18px; }
   .head.has-solar .ttl { padding-inline: 92px; }
   .head.has-solar.logo .ttl { padding-inline: 0 92px; }
@@ -118,6 +118,7 @@ const STYLE = `
   .solar[hidden] { display: none; }
   .solar span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .solar ha-icon { --mdc-icon-size: 16px; flex: none; }
+  .solar.electric { color: var(--sb-accent); border-color: color-mix(in srgb, var(--sb-accent) 45%, transparent); background: color-mix(in srgb, var(--sb-accent) 14%, transparent); }
   .solar.open { color: var(--sb-warm); border-color: color-mix(in srgb, var(--sb-warm) 45%, transparent); background: color-mix(in srgb, var(--sb-warm) 14%, transparent); }
   .page { display: none; box-sizing: border-box; height: var(--switcher-height, 560px); padding: 8px 18px 18px; overflow: hidden; }
   .page.active { display: flex; flex-direction: column; }
@@ -577,7 +578,9 @@ class SwitcherBoilerCard extends HTMLElement {
     solarEl.hidden = !solar;
     root.querySelector('.head').classList.toggle('has-solar', !!solar);
     if (solar) {
-      solarEl.classList.toggle('open', solar.open);
+      solarEl.classList.toggle('open', solar.kind === 'solar');
+      solarEl.classList.toggle('electric', solar.kind === 'electric');
+      setAttr(solarEl.querySelector('ha-icon'), 'icon', solar.icon);
       setText(solarEl.querySelector('span'), solar.text);
       setAttr(solarEl, 'title', solar.title);
       setAttr(solarEl, 'aria-label', solar.title);
@@ -1186,26 +1189,14 @@ async function ensureBoilerControl(hass, config) {
   return { config: out, log };
 }
 
-/** Solar collector valve chip: open (heating from the sun) or closed with a short reason.
- * Reasons in order: the electric boiler is on, the weather is not sunny, the sun is low, night. */
-const SOLAR_WEATHER = { 'clear-night': 'Clear night', cloudy: 'Cloudy', fog: 'Fog', hail: 'Hail', lightning: 'Storm', 'lightning-rainy': 'Storm', partlycloudy: 'Partly cloudy', pouring: 'Pouring', rainy: 'Rainy', snowy: 'Snow', 'snowy-rainy': 'Sleet', sunny: 'Sunny', windy: 'Windy', 'windy-variant': 'Windy', exceptional: 'Bad weather' };
+/** Heating source chip (optional, needs solar_valve): Solar while the solar collector valve is open,
+ * Electric while the boiler switch is on, hidden when neither heats the water. */
 function solarState(hass, config, boilerOn) {
-  const valve = config.solar_valve && hass.states[config.solar_valve];
   if (!config.solar_valve) return undefined;
-  const state = valve?.state;
-  if (!valve || ['unavailable', 'unknown'].includes(state)) return { open: false, text: 'Solar ?', title: 'Solar valve: not responding' };
-  const open = ['on', 'open', 'opening'].includes(state);
-  if (open) return { open: true, text: 'Solar', title: 'Solar valve open: heating from the sun' };
-  const weather = config.weather && hass.states[config.weather]?.state;
-  const sun = hass.states['sun.sun'];
-  const elevation = Number(sun?.attributes?.elevation);
-  const min = Number(config.solar_min_elevation ?? 20);
-  let why = '';
-  if (boilerOn) why = 'Boiler on';
-  else if (sun?.state === 'below_horizon') why = 'Night';
-  else if (weather && !['sunny', 'partlycloudy'].includes(weather)) why = SOLAR_WEATHER[weather] || weather;
-  else if (Number.isFinite(elevation) && elevation < min) why = 'Sun low';
-  return { open: false, text: why ? `Solar · ${why}` : 'Solar off', title: `Solar valve closed${why ? ': ' + why.toLowerCase() : ''}` };
+  const state = hass.states[config.solar_valve]?.state;
+  if (['on', 'open', 'opening'].includes(state)) return { kind: 'solar', text: 'Solar', icon: 'mdi:solar-power-variant', title: 'Heating from the sun' };
+  if (boilerOn) return { kind: 'electric', text: 'Electric', icon: 'mdi:flash', title: 'Heating with electricity' };
+  return undefined;
 }
 
 const SB_ENT = (domain) => ({ entity: { domain } });
@@ -1223,7 +1214,6 @@ const SB_SCHEMA = [
     { name: 'energy', selector: SB_ENT('sensor') },
     { name: 'energy_total', selector: SB_ENT('sensor') },
     { name: 'solar_valve', selector: SB_ENT(['light', 'switch', 'valve', 'binary_sensor', 'input_boolean']) },
-    { name: 'weather', selector: SB_ENT('weather') },
   ] },
   { type: 'grid', name: '', schema: [
     { name: 'timer', selector: SB_ENT('timer') },
@@ -1253,7 +1243,7 @@ const sbSchema = (hass) => [...SB_SCHEMA,
     { name: 'make', selector: { boolean: {} } },
   ] },
 ];
-const SB_LABELS = { entity: 'Boiler switch', name: 'Name', logo: 'Logo (optional, local URL)', temperature: 'Water temperature sensor', current: 'Current sensor (A)', power: 'Power sensor (W)', remaining: 'Shutdown time / remaining time sensor', auto_shutdown: 'Auto-off sensor', max_temperature: 'Max temperature (input_number / number)', energy: 'Energy sensor (monthly)', energy_total: 'Energy sensor (total)', solar_valve: 'Solar collector valve (optional)', weather: 'Weather (for the solar reason, optional)', cost: 'Cost sensor', timer: 'Timer', run_script: 'Run script', off_script: 'Off script', schedule_tag: 'Schedule tag', price_entity: 'Price per kWh helper (input_number, editable from the card)', price_per_kwh: 'Price per kWh', dial_max: 'Minutes per dial turn', max_minutes: 'Longest timer (default: Auto Shutdown)', history_days: 'History days', costs: 'Calculate electricity costs (creates the missing cost sensors)', control: 'Timer, scripts and automation', notify: 'Send on/off messages to (optional)', make: 'Create what is missing now: timer, run and off scripts, scheduled run, control & safety automation' };
+const SB_LABELS = { entity: 'Boiler switch', name: 'Name', logo: 'Logo (optional, local URL)', temperature: 'Water temperature sensor', current: 'Current sensor (A)', power: 'Power sensor (W)', remaining: 'Shutdown time / remaining time sensor', auto_shutdown: 'Auto-off sensor', max_temperature: 'Max temperature (input_number / number)', energy: 'Energy sensor (monthly)', energy_total: 'Energy sensor (total)', solar_valve: 'Solar collector valve (optional, shows Solar or Electric)', cost: 'Cost sensor', timer: 'Timer', run_script: 'Run script', off_script: 'Off script', schedule_tag: 'Schedule tag', price_entity: 'Price per kWh helper (input_number, editable from the card)', price_per_kwh: 'Price per kWh', dial_max: 'Minutes per dial turn', max_minutes: 'Longest timer (default: Auto Shutdown)', history_days: 'History days', costs: 'Calculate electricity costs (creates the missing cost sensors)', control: 'Timer, scripts and automation', notify: 'Send on/off messages to (optional)', make: 'Create what is missing now: timer, run and off scripts, scheduled run, control & safety automation' };
 class SwitcherBoilerCardEditor extends HTMLElement {
   setConfig(config) { this._config = { ...config }; this._render(); }
   set hass(hass) { this._hass = hass; if (this.style) this.style.colorScheme = hass?.themes?.darkMode ? "dark" : "light"; this._render(); }
