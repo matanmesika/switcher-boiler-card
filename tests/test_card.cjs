@@ -439,17 +439,15 @@ test('letting go of the knob on a new time starts the boiler; a tap without turn
   assert.deepEqual(runs, [15]);
 });
 
-test('solar valve chip: open, or closed with the reason; hidden without a valve', () => {
-  const solar = get('solarState');
-  const st = (states) => ({ states: { 'sun.sun': { state: 'above_horizon', attributes: { elevation: 35 } }, 'weather.home': { state: 'sunny', attributes: {} }, ...states } });
-  const cfg = { solar_valve: 'light.solar', weather: 'weather.home' };
-  assert.equal(solar(st({}), { entity: 'switch.boiler' }, false), undefined);
-  assert.deepEqual(JSON.parse(JSON.stringify(solar(st({ 'light.solar': { state: 'on', attributes: {} } }), cfg, false))).text, 'Solar');
-  assert.equal(solar(st({ 'light.solar': { state: 'on', attributes: {} } }), cfg, false).open, true);
-  assert.equal(solar(st({ 'light.solar': { state: 'off', attributes: {} } }), cfg, true).text, 'Solar · Boiler on');
-  assert.equal(solar(st({ 'light.solar': { state: 'off', attributes: {} }, 'weather.home': { state: 'rainy', attributes: {} } }), cfg, false).text, 'Solar · Rainy');
-  assert.equal(solar(st({ 'light.solar': { state: 'off', attributes: {} }, 'sun.sun': { state: 'above_horizon', attributes: { elevation: 12 } } }), cfg, false).text, 'Solar · Sun low');
-  assert.equal(solar(st({ 'light.solar': { state: 'off', attributes: {} }, 'sun.sun': { state: 'below_horizon', attributes: { elevation: -10 } } }), cfg, false).text, 'Solar · Night');
-  assert.equal(solar(st({ 'valve.solar': { state: 'closed', attributes: {} } }), { solar_valve: 'valve.solar' }, false).text, 'Solar off');
-  assert.equal(solar(st({ 'light.solar': { state: 'unavailable', attributes: {} } }), cfg, false).text, 'Solar ?');
+test('heating source chip: Solar while the solar valve is open, Electric while the boiler is on, hidden otherwise', () => {
+  const src = get('solarState');
+  const st = (valve) => ({ states: { 'light.solar': { state: valve, attributes: {} } } });
+  const cfg = { solar_valve: 'light.solar' };
+  assert.equal(src(st('on'), { entity: 'switch.boiler' }, true), undefined);
+  assert.equal(src(st('on'), cfg, false).text, 'Solar');
+  assert.equal(src(st('on'), cfg, true).text, 'Solar');
+  assert.equal(src(st('off'), cfg, true).text, 'Electric');
+  assert.equal(src(st('off'), cfg, false), undefined);
+  assert.equal(src(st('unavailable'), cfg, false), undefined);
+  assert.equal(src({ states: { 'valve.solar': { state: 'open', attributes: {} } } }, { solar_valve: 'valve.solar' }, false).kind, 'solar');
 });
