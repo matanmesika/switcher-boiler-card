@@ -4,7 +4,7 @@
 // sensors and uses the integration's timer service. Optional scripts let your own
 // automations handle runs. Schedules use the Scheduler integration; history and costs
 // come from the recorder.
-const CARD_VERSION = '1.0.27';
+const CARD_VERSION = '1.0.28';
 // Brand logos shipped with the card, chosen by the device's manufacturer (logo: none hides it, logo: <url> overrides).
 const BRAND_LOGOS = {
   switcher: 'data:image/webp;base64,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',
@@ -109,6 +109,16 @@ const STYLE = `
   .head.logo .ttl { text-align: start; }
   .head.logo .title { font-size: var(--card-title-size, 1.1rem); font-weight: var(--card-title-weight, 500); }
   .head.logo small { display: block; }
+  /* Solar collector valve (optional): a chip at the top corner; the title keeps its centre. */
+  .head.has-solar { padding-inline: 18px; }
+  .head.has-solar .ttl { padding-inline: 92px; }
+  .head.has-solar.logo .ttl { padding-inline: 0 92px; }
+  ha-card { position: relative; }
+  .solar { position: absolute; top: 14px; inset-inline-end: 14px; display: inline-flex; align-items: center; gap: 4px; max-width: 120px; padding: 4px 10px 4px 8px; border: 1px solid var(--sb-line); border-radius: 999px; background: var(--sb-fill); color: var(--sb-muted); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .solar[hidden] { display: none; }
+  .solar span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .solar ha-icon { --mdc-icon-size: 16px; flex: none; }
+  .solar.open { color: var(--sb-warm); border-color: color-mix(in srgb, var(--sb-warm) 45%, transparent); background: color-mix(in srgb, var(--sb-warm) 14%, transparent); }
   .page { display: none; box-sizing: border-box; height: var(--switcher-height, 560px); padding: 8px 18px 18px; overflow: hidden; }
   .page.active { display: flex; flex-direction: column; }
   /* Only a part whose content is taller than the card scrolls; the page itself never does. */
@@ -339,6 +349,7 @@ class SwitcherBoilerCard extends HTMLElement {
     root.innerHTML = `<style>${STYLE}</style>
       <ha-card>
         <div class="head"><div class="badge"><img alt=""></div><div class="ttl"><b class="title"></b><small class="head-sub"></small></div></div>
+        <button class="solar" type="button" hidden><ha-icon icon="mdi:solar-power-variant"></ha-icon><span></span></button>
         <section class="page active" data-page="home">
           <div class="dial">
             <div class="disc"></div>
@@ -382,6 +393,7 @@ class SwitcherBoilerCard extends HTMLElement {
       this._renderHistory();
     });
     root.querySelector('.power').addEventListener('click', () => this._power());
+    root.querySelector('.solar').addEventListener('click', () => this._moreInfo(this._config.solar_valve));
     root.querySelectorAll('.use').forEach((el) => el.addEventListener('click', () => this._moreInfo(this._config[el.dataset.entity])));
     const headSub = root.querySelector('.head-sub');
     headSub.addEventListener('click', (ev) => { const id = ev.target.closest('[data-more]')?.dataset.more; if (id) this._moreInfo(id); });
@@ -560,6 +572,16 @@ class SwitcherBoilerCard extends HTMLElement {
     const headHtml = [link(config.entity, on ? 'On' : entity.state === 'off' ? 'Off' : entity.state), sub && link(subEntity, sub)].filter(Boolean).join(' · ');
     const headSub = root.querySelector('.head-sub');
     if (headSub.dataset.html !== headHtml) { headSub.dataset.html = headHtml; headSub.innerHTML = headHtml; }
+    const solar = solarState(this._hass, config, on);
+    const solarEl = root.querySelector('.solar');
+    solarEl.hidden = !solar;
+    root.querySelector('.head').classList.toggle('has-solar', !!solar);
+    if (solar) {
+      solarEl.classList.toggle('open', solar.open);
+      setText(solarEl.querySelector('span'), solar.text);
+      setAttr(solarEl, 'title', solar.title);
+      setAttr(solarEl, 'aria-label', solar.title);
+    }
     setText(root.querySelector('.auto'), hoursText(autoOff));
     setText(root.querySelector('.amps'), `${Number(this._s(config.current)?.state ?? 0).toFixed(1)} A`);
     const watts = Number(this._s(config.power)?.state);
@@ -1164,6 +1186,28 @@ async function ensureBoilerControl(hass, config) {
   return { config: out, log };
 }
 
+/** Solar collector valve chip: open (heating from the sun) or closed with a short reason.
+ * Reasons in order: the electric boiler is on, the weather is not sunny, the sun is low, night. */
+const SOLAR_WEATHER = { 'clear-night': 'Clear night', cloudy: 'Cloudy', fog: 'Fog', hail: 'Hail', lightning: 'Storm', 'lightning-rainy': 'Storm', partlycloudy: 'Partly cloudy', pouring: 'Pouring', rainy: 'Rainy', snowy: 'Snow', 'snowy-rainy': 'Sleet', sunny: 'Sunny', windy: 'Windy', 'windy-variant': 'Windy', exceptional: 'Bad weather' };
+function solarState(hass, config, boilerOn) {
+  const valve = config.solar_valve && hass.states[config.solar_valve];
+  if (!config.solar_valve) return undefined;
+  const state = valve?.state;
+  if (!valve || ['unavailable', 'unknown'].includes(state)) return { open: false, text: 'Solar ?', title: 'Solar valve: not responding' };
+  const open = ['on', 'open', 'opening'].includes(state);
+  if (open) return { open: true, text: 'Solar', title: 'Solar valve open: heating from the sun' };
+  const weather = config.weather && hass.states[config.weather]?.state;
+  const sun = hass.states['sun.sun'];
+  const elevation = Number(sun?.attributes?.elevation);
+  const min = Number(config.solar_min_elevation ?? 20);
+  let why = '';
+  if (boilerOn) why = 'Boiler on';
+  else if (sun?.state === 'below_horizon') why = 'Night';
+  else if (weather && !['sunny', 'partlycloudy'].includes(weather)) why = SOLAR_WEATHER[weather] || weather;
+  else if (Number.isFinite(elevation) && elevation < min) why = 'Sun low';
+  return { open: false, text: why ? `Solar · ${why}` : 'Solar off', title: `Solar valve closed${why ? ': ' + why.toLowerCase() : ''}` };
+}
+
 const SB_ENT = (domain) => ({ entity: { domain } });
 const SB_SCHEMA = [
   { name: 'entity', required: true, selector: SB_ENT('switch') },
@@ -1178,6 +1222,8 @@ const SB_SCHEMA = [
     { name: 'max_temperature', selector: SB_ENT(['input_number', 'number']) },
     { name: 'energy', selector: SB_ENT('sensor') },
     { name: 'energy_total', selector: SB_ENT('sensor') },
+    { name: 'solar_valve', selector: SB_ENT(['light', 'switch', 'valve', 'binary_sensor', 'input_boolean']) },
+    { name: 'weather', selector: SB_ENT('weather') },
   ] },
   { type: 'grid', name: '', schema: [
     { name: 'timer', selector: SB_ENT('timer') },
@@ -1207,7 +1253,7 @@ const sbSchema = (hass) => [...SB_SCHEMA,
     { name: 'make', selector: { boolean: {} } },
   ] },
 ];
-const SB_LABELS = { entity: 'Boiler switch', name: 'Name', logo: 'Logo (optional, local URL)', temperature: 'Water temperature sensor', current: 'Current sensor (A)', power: 'Power sensor (W)', remaining: 'Shutdown time / remaining time sensor', auto_shutdown: 'Auto-off sensor', max_temperature: 'Max temperature (input_number / number)', energy: 'Energy sensor (monthly)', energy_total: 'Energy sensor (total)', cost: 'Cost sensor', timer: 'Timer', run_script: 'Run script', off_script: 'Off script', schedule_tag: 'Schedule tag', price_entity: 'Price per kWh helper (input_number, editable from the card)', price_per_kwh: 'Price per kWh', dial_max: 'Minutes per dial turn', max_minutes: 'Longest timer (default: Auto Shutdown)', history_days: 'History days', costs: 'Calculate electricity costs (creates the missing cost sensors)', control: 'Timer, scripts and automation', notify: 'Send on/off messages to (optional)', make: 'Create what is missing now: timer, run and off scripts, scheduled run, control & safety automation' };
+const SB_LABELS = { entity: 'Boiler switch', name: 'Name', logo: 'Logo (optional, local URL)', temperature: 'Water temperature sensor', current: 'Current sensor (A)', power: 'Power sensor (W)', remaining: 'Shutdown time / remaining time sensor', auto_shutdown: 'Auto-off sensor', max_temperature: 'Max temperature (input_number / number)', energy: 'Energy sensor (monthly)', energy_total: 'Energy sensor (total)', solar_valve: 'Solar collector valve (optional)', weather: 'Weather (for the solar reason, optional)', cost: 'Cost sensor', timer: 'Timer', run_script: 'Run script', off_script: 'Off script', schedule_tag: 'Schedule tag', price_entity: 'Price per kWh helper (input_number, editable from the card)', price_per_kwh: 'Price per kWh', dial_max: 'Minutes per dial turn', max_minutes: 'Longest timer (default: Auto Shutdown)', history_days: 'History days', costs: 'Calculate electricity costs (creates the missing cost sensors)', control: 'Timer, scripts and automation', notify: 'Send on/off messages to (optional)', make: 'Create what is missing now: timer, run and off scripts, scheduled run, control & safety automation' };
 class SwitcherBoilerCardEditor extends HTMLElement {
   setConfig(config) { this._config = { ...config }; this._render(); }
   set hass(hass) { this._hass = hass; if (this.style) this.style.colorScheme = hass?.themes?.darkMode ? "dark" : "light"; this._render(); }
