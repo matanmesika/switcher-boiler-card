@@ -32,6 +32,7 @@ Captured from the card with data from a real Home Assistant installation (Switch
 - **Timer dial, like the app.** Drag the knob to set the time. One full turn is 60 minutes, and you can keep turning for longer runs. Completed turns stay on the dial as a faint ring with a **+1h / +2h** badge, and the knob's arrow points the way you're turning. While the boiler runs, the dial shows the time left. Letting go of the knob starts the boiler for the time you set, or restarts a run with the new time.
 - **Power button:** turns the boiler on for the chosen time, or off.
 - **Info row:** Auto Shutdown (tap to change it on the device), Max Temperature (optional, tap to change it), water temperature, current and power. Tap any value for its history.
+- **Heating source (optional):** with `solar_valve` set, a chip at the top corner says Solar or Electric while the water is heating.
 - **Schedule:** weekly schedules with start and end times and days. Add, edit, delete, and switch each one on or off.
 - **History:** every run of the last 30 days, grouped by day, with a bar for its length.
 - **Electric costs:** hours of use and cost for any date range, plus a month-by-month chart.
@@ -112,6 +113,7 @@ cost: sensor.boiler_cost_monthly
 | `auto_shutdown` | detected | Auto-off sensor (minutes, Home Assistant 2026.12+) or the older auto-shutdown sensor (`HH:MM:SS`). Also sets the longest timer. |
 | `max_temperature` | — | Optional `input_number` or `number` entity that holds the temperature your automations turn the boiler off at. Shows a **Max Temperature** box you tap to pick a new value (choices follow the entity's min, max and step). The box is hidden without it. |
 | `temperature` | — | Water temperature sensor. The box is hidden without it. |
+| `solar_valve` | — | Optional solar collector valve (a `light`, `switch`, `valve`, `binary_sensor` or `input_boolean`). A chip at the top corner shows what heats the water: **Solar** while the valve is open, **Electric** while the boiler is on, nothing when neither. Tap it for the valve. |
 | `energy` | — | Energy sensor in kWh with long-term statistics, e.g. a monthly utility meter. Used for the monthly chart. |
 | `energy_total` | `energy` | Total energy sensor, used for the cost of a date range. |
 | `cost` | — | Cost sensor. The card divides cost by energy to get the price per kWh. |
