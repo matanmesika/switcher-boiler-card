@@ -463,6 +463,8 @@ test('the solar collector valve is run by the same automation', () => {
   for (const x of ['valve.open_valve', 'valve.close_valve', 'input_number.peak', 'input_datetime.drop', 'weather.home', 'solar_temp', 'solar_check']) assert.ok(t.includes(x), x);
   const on = a.actions[0].choose.find((c) => c.conditions[0].id === 'on');
   assert.ok(JSON.stringify(on.sequence[0]).includes('valve.close_valve'));
+  // The temperature triggers fire only while the valve is open, not on every reading.
+  assert.ok(!a.triggers.some((tr) => tr.trigger === 'state' && tr.entity_id === 'sensor.t' && tr.id === 'solar_temp'));
   // A switch valve without a temperature sensor: no peak helpers, turn_on / turn_off.
   const b = build({ ...ids, solar_valve: 'switch.s', temperature: undefined, solar_peak: undefined, solar_drop: undefined, weather: undefined }, 'Boiler', {}).automation;
   const u = JSON.stringify(b);
