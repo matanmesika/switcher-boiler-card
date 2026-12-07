@@ -201,7 +201,7 @@ test('cost setup uses the sensors that exist and creates only the missing ones',
       if (url === 'config/config_entries/flow') return { flow_id: `f${++n}`, type: 'form' };
       if (body?.next_step_id) return { flow_id: url.split('/').pop(), type: 'form' };
       const entry = `e-${body.name}`;
-      reg.push({ config_entry_id: entry, entity_id: `sensor.${body.name.toLowerCase().replace(/ /g, '_')}` });
+      reg.push({ config_entry_id: entry, entity_id: `sensor.${body.name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')}` });
       return { type: 'create_entry', result: { entry_id: entry } };
     },
     callWS: async (msg) => {
@@ -218,7 +218,7 @@ test('cost setup uses the sensors that exist and creates only the missing ones',
     energy_total: 'sensor.switcher_touch_energy', energy: 'sensor.switcher_touch_energy_monthly',
     price_entity: 'input_number.electricity_price', cost: 'sensor.switcher_touch_cost_monthly',
   });
-  const tpl = calls.find((c) => c[2]?.name === 'Switcher Touch Cost Monthly')[2];
+  const tpl = calls.find((c) => c[2]?.name === 'Switcher Touch - Cost Monthly')[2];
   assert.equal(tpl.unit_of_measurement, '₪');
   assert.equal(tpl.device_id, 'sw');
   assert.match(tpl.state, /states\('sensor\.switcher_touch_energy_monthly'\).*states\('input_number\.electricity_price'\)/);
@@ -328,9 +328,10 @@ test('control setup on a new boiler creates the timer, helpers, scripts and auto
     },
   };
   const r = await ensure(fake, { entity: 'switch.h', temperature: 'sensor.t', control: { notify: ['notify.p'] } });
-  assert.deepEqual({ ...r.config, schedule_action: undefined }, {
+  assert.deepEqual(JSON.parse(JSON.stringify({ ...r.config, schedule_action: undefined })), {
     timer: 'timer.heater_timer', max_temperature: 'input_number.heater_max_temperature',
-    run_script: 'script.h_run_timer_card', off_script: 'script.h_off_card', schedule_action: undefined,
+    run_script: 'script.h_run_timer_card', off_script: 'script.h_off_card',
+    control: { notify: ['notify.p'] },
   });
   assert.equal(r.config.schedule_action.service_data.entity_id, 'script.h_scheduled_run_card');
   assert.deepEqual(Object.keys(posted).sort(), ['config/automation/config/switcher_boiler_card_h', 'config/script/config/h_off_card', 'config/script/config/h_run_timer_card', 'config/script/config/h_scheduled_run_card']);
@@ -360,10 +361,10 @@ test('setup also uses the sensors the card finds on the Switcher device by itsel
   assert.deepEqual({ ...plan(fake, cfg).energy_total }, { create: 'integration' });
 });
 
-test('messages use the house titles', () => {
+test('messages are titled with the boiler name', () => {
   const r = get('buildBoilerControl')({ entity: 'switch.h', timer: 'timer.t', reason: 'input_text.r' }, 'Switcher Touch', { notify: ['notify.p'] });
   const titles = new Set([...JSON.stringify(r).matchAll(/"title":"([^"]*)"/g)].map((m) => m[1]));
-  assert.deepEqual([...titles], ['🚿 Boiler Notification']);
+  assert.deepEqual([...titles], ['🚿 Switcher Touch']);
 });
 
 test('scripts follow the device: a Switcher uses its own timer up to 150 minutes, other switches turn on plainly', () => {
@@ -450,4 +451,22 @@ test('heating source chip: Solar while the solar valve is open, Electric while t
   assert.equal(src(st('off'), cfg, false), undefined);
   assert.equal(src(st('unavailable'), cfg, false), undefined);
   assert.equal(src({ states: { 'valve.solar': { state: 'open', attributes: {} } } }, { solar_valve: 'valve.solar' }, false).kind, 'solar');
+});
+
+test('the solar collector valve is run by the same automation', () => {
+  const build = get('buildBoilerControl');
+  const ids = { entity: 'switch.b', timer: 'timer.b', reason: 'input_text.b', temperature: 'sensor.t', max_temperature: 'input_number.m',
+    solar_valve: 'valve.s', weather: 'weather.home', solar_peak: 'input_number.peak', solar_drop: 'input_datetime.drop' };
+  const a = build(ids, 'Boiler', { notify: ['notify.p'] }).automation;
+  assert.equal(a.alias, 'Boiler - Control & Safety & Solar');
+  const t = JSON.stringify(a);
+  for (const x of ['valve.open_valve', 'valve.close_valve', 'input_number.peak', 'input_datetime.drop', 'weather.home', 'solar_temp', 'solar_check']) assert.ok(t.includes(x), x);
+  const on = a.actions[0].choose.find((c) => c.conditions[0].id === 'on');
+  assert.ok(JSON.stringify(on.sequence[0]).includes('valve.close_valve'));
+  // A switch valve without a temperature sensor: no peak helpers, turn_on / turn_off.
+  const b = build({ ...ids, solar_valve: 'switch.s', temperature: undefined, solar_peak: undefined, solar_drop: undefined, weather: undefined }, 'Boiler', {}).automation;
+  const u = JSON.stringify(b);
+  assert.ok(u.includes('homeassistant.turn_on') && !u.includes('solar_temp') && !u.includes('weather.'));
+  // A binary_sensor only shows in the card.
+  assert.equal(build({ ...ids, solar_valve: 'binary_sensor.s' }, 'Boiler', {}).automation.alias, 'Boiler - Control & Safety');
 });
