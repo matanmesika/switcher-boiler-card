@@ -137,6 +137,7 @@ test('new schedule uses native time inputs and starts with every day unselected'
   card._renderSchedules();
   page.onclick({ target: { closest: (selector) => selector === '[data-add]' ? {} : null } });
   assert.equal(card._editing.days.size, 0);
+  assert.equal((page.innerHTML.match(/class="time-control"/g) || []).length, 2);
   assert.equal((page.innerHTML.match(/aria-pressed="false"/g) || []).length, 7);
   assert.equal((page.innerHTML.match(/type="time" lang="en-GB" dir="ltr" step="60" required/g) || []).length, 2);
   assert.doesNotMatch(page.innerHTML, /<select/);
@@ -530,5 +531,6 @@ test('schedule time columns constrain native inputs to their own cells', () => {
   const styles = get('STYLE');
   assert.match(styles, /\.times \{[^}]*gap: 12px/);
   assert.match(styles, /\.times label \{[^}]*min-width: 0/);
-  assert.match(styles, /\.times input \{[^}]*max-width: 100%/);
+  assert.match(styles, /\.times label \{[^}]*margin-inline: 8px/);
+  assert.match(styles, /\.time-control \{[^}]*overflow: hidden/);
 });
