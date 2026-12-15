@@ -93,12 +93,8 @@ test('schedule slot length crosses midnight', () => {
   assert.equal(minutes('23:30', '00:15'), 45);
 });
 
-test('24-hour schedule choices include all hours and minutes', () => {
-  const options = get('timeOptions');
-  assert.equal((options(24, '23').match(/<option /g) || []).length, 24);
-  assert.match(options(24, '23'), /value="23" selected>23/);
-  assert.match(options(60, '05'), /value="05" selected>05/);
-  assert.match(options(60, '59'), /value="59" selected>59/);
+test('schedule time validation uses 24-hour wall times', () => {
+  for (const valid of ['00:00', '07:05', '23:59']) assert.equal(get('validWallTime')(valid), true);
   for (const invalid of ['24:00', '12:60', '1:00', '06:00 PM', '']) assert.equal(get('validWallTime')(invalid), false);
 });
 
@@ -133,7 +129,7 @@ test('selected days repeat and editing preserves schedule tags and dates', () =>
   assert.equal(p.timeslots[0].actions[0].service_data.timer_minutes, 45);
 });
 
-test('new schedule starts with every day unselected and the form uses 24-hour selectors', () => {
+test('new schedule uses native time inputs and starts with every day unselected', () => {
   const card = new (elements.get('switcher-boiler-card'))();
   const page = {};
   card._root = { querySelector: () => page };
@@ -142,11 +138,12 @@ test('new schedule starts with every day unselected and the form uses 24-hour se
   page.onclick({ target: { closest: (selector) => selector === '[data-add]' ? {} : null } });
   assert.equal(card._editing.days.size, 0);
   assert.equal((page.innerHTML.match(/aria-pressed="false"/g) || []).length, 7);
-  assert.match(page.innerHTML, /aria-label="Start hour"/);
-  assert.match(page.innerHTML, /value="23">23/);
-  assert.doesNotMatch(page.innerHTML, /type="time"/);
-  page.onchange({ target: { closest: () => ({ dataset: { time: 'start' }, querySelectorAll: () => [{ value: '18' }, { value: '05' }] }) } });
+  assert.equal((page.innerHTML.match(/type="time" lang="en-GB" dir="ltr" step="60" required/g) || []).length, 2);
+  assert.doesNotMatch(page.innerHTML, /<select/);
+  page.onchange({ target: { type: 'time', dataset: { field: 'start' }, value: '18:05' } });
   assert.equal(card._editing.start, '18:05');
+  page.onchange({ target: { type: 'time', dataset: { field: 'stop' }, value: '23:59' } });
+  assert.equal(card._editing.stop, '23:59');
 });
 
 test('stub config prefers a switcher_kis switch and the card registers itself', () => {
