@@ -525,3 +525,10 @@ test('the solar collector valve is run by the same automation', () => {
   // A binary_sensor only shows in the card.
   assert.equal(build({ ...ids, solar_valve: 'binary_sensor.s' }, 'Boiler', {}).automation.alias, 'Boiler - Control & Safety');
 });
+
+test('schedule time columns constrain native inputs to their own cells', () => {
+  const styles = get('STYLE');
+  assert.match(styles, /\.times \{[^}]*gap: 12px/);
+  assert.match(styles, /\.times label \{[^}]*min-width: 0/);
+  assert.match(styles, /\.times input \{[^}]*max-width: 100%/);
+});
