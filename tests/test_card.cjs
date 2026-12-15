@@ -93,6 +93,62 @@ test('schedule slot length crosses midnight', () => {
   assert.equal(minutes('23:30', '00:15'), 45);
 });
 
+test('24-hour schedule choices include all hours and minutes', () => {
+  const options = get('timeOptions');
+  assert.equal((options(24, '23').match(/<option /g) || []).length, 24);
+  assert.match(options(24, '23'), /value="23" selected>23/);
+  assert.match(options(60, '05'), /value="05" selected>05/);
+  assert.match(options(60, '59'), /value="59" selected>59/);
+  for (const invalid of ['24:00', '12:60', '1:00', '06:00 PM', '']) assert.equal(get('validWallTime')(invalid), false);
+});
+
+test('no selected days makes one run at the next local start', () => {
+  const payload = get('schedulePayload');
+  const now = new Date('2026-12-15T18:30:00Z');
+  const config = { entity: 'switch.boiler', schedule_tag: 'boiler' };
+  const edit = { start: '21:00', stop: '21:45', days: new Set() };
+  const p = JSON.parse(JSON.stringify(payload(edit, config, now, 'Asia/Jerusalem')));
+  assert.equal(p.repeat_type, 'single');
+  assert.equal(p.start_date, '2026-12-15');
+  assert.deepEqual(p.weekdays, ['daily']);
+  assert.equal(p.timeslots[0].start, '21:00:00');
+  assert.equal(p.timeslots[0].actions[0].service_data.timer_minutes, 45);
+  assert.equal(payload({ ...edit, start: '20:00' }, config, now, 'Asia/Jerusalem').start_date, '2026-12-16');
+  assert.equal(payload({ ...edit, start: '23:59' }, config, new Date('2026-12-15T21:58:00Z'), 'Asia/Jerusalem').start_date, '2026-12-15');
+  assert.equal(payload({ ...edit, start: '00:00' }, config, new Date('2026-12-15T22:01:00Z'), 'Asia/Jerusalem').start_date, '2026-12-17');
+  assert.equal(payload({ ...edit, start: '25:00' }, config, now, 'Asia/Jerusalem'), undefined);
+});
+
+test('selected days repeat and editing preserves schedule tags and dates', () => {
+  const payload = get('schedulePayload');
+  const config = { entity: 'switch.boiler', schedule_tag: 'boiler' };
+  const edit = { start: '23:30', stop: '00:15', days: new Set(['sun', 'mon']),
+    item: { repeat_type: 'repeat', start_date: '2026-12-20', end_date: '2027-01-20', tags: ['other', 'boiler'], name: 'Night' } };
+  const p = JSON.parse(JSON.stringify(payload(edit, config, new Date(), 'Asia/Jerusalem')));
+  assert.equal(p.repeat_type, 'repeat');
+  assert.deepEqual(p.weekdays, ['mon', 'sun']);
+  assert.deepEqual(p.tags, ['other', 'boiler']);
+  assert.equal(p.start_date, '2026-12-20');
+  assert.equal(p.end_date, '2027-01-20');
+  assert.equal(p.timeslots[0].actions[0].service_data.timer_minutes, 45);
+});
+
+test('new schedule starts with every day unselected and the form uses 24-hour selectors', () => {
+  const card = new (elements.get('switcher-boiler-card'))();
+  const page = {};
+  card._root = { querySelector: () => page };
+  card._schedules = [];
+  card._renderSchedules();
+  page.onclick({ target: { closest: (selector) => selector === '[data-add]' ? {} : null } });
+  assert.equal(card._editing.days.size, 0);
+  assert.equal((page.innerHTML.match(/aria-pressed="false"/g) || []).length, 7);
+  assert.match(page.innerHTML, /aria-label="Start hour"/);
+  assert.match(page.innerHTML, /value="23">23/);
+  assert.doesNotMatch(page.innerHTML, /type="time"/);
+  page.onchange({ target: { closest: () => ({ dataset: { time: 'start' }, querySelectorAll: () => [{ value: '18' }, { value: '05' }] }) } });
+  assert.equal(card._editing.start, '18:05');
+});
+
 test('stub config prefers a switcher_kis switch and the card registers itself', () => {
   assert.equal(elements.get('switcher-boiler-card').getStubConfig(hass).entity, 'switch.boiler');
   assert.ok(elements.get('switcher-boiler-card-editor'));
