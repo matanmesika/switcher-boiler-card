@@ -255,15 +255,15 @@ const STYLE = `
   .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .15s; }
   .toggle.on { background: var(--sb-accent); }
   .toggle.on::after { transform: translateX(20px); }
-  .form { display: grid; gap: 14px; }
+  .form { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 14px; }
   .times { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
   .times label { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; margin-inline: 8px; gap: 6px; color: var(--sb-muted); font-weight: 600; }
   .time-control { display: block; box-sizing: border-box; min-width: 0; overflow: hidden; border: 1px solid var(--sb-line); border-radius: 14px; background: var(--sb-fill); }
   .time-control:focus-within { outline: 2px solid var(--sb-accent); outline-offset: 2px; }
   .times input { display: block; box-sizing: border-box; min-width: 0; -webkit-min-logical-width: 0; max-width: 100%; width: 100%; margin: 0; min-height: 46px; padding: 6px 8px; border: 0; border-radius: 0; -webkit-appearance: none; appearance: none; color: var(--sb-text); background: transparent; font: inherit; font-size: 20px; font-weight: 700; color-scheme: light dark; text-align: center; }
   .times input::-webkit-date-and-time-value { margin: 0; min-width: 0; text-align: center; }
-  .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-  .days button { min-height: 42px; border: 1px solid var(--sb-line); border-radius: 21px; color: var(--sb-text); background: transparent; font: inherit; font-weight: 600; cursor: pointer; }
+  .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  .days button { min-width: 0; padding-inline: 0; min-height: 42px; border: 1px solid var(--sb-line); border-radius: 21px; color: var(--sb-text); background: transparent; font: inherit; font-weight: 600; cursor: pointer; }
   .days button.on { border-color: var(--sb-accent); color: var(--text-primary-color, #fff); background: var(--sb-accent); }
   .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .add-row { display: flex; justify-content: center; margin-top: 6px; }
