@@ -170,6 +170,14 @@ test('schedule times use a 24-hour wheel and new schedules start with every day 
   open('start');
   assert.equal(card._editing.wheel, 'start');
   assert.match(page.innerHTML, /data-time="start" aria-expanded="true"/);
+  // The wheel is a small dropdown inside the Start field's label, with hours/min units, no Done button.
+  assert.match(page.innerHTML, /data-time="start"[^]*?<\/button><div class="wheel-pop wheel-start"[^]*?<\/label>/);
+  assert.match(page.innerHTML, /<span class="wheel-unit">hours<\/span>[^]*<span class="wheel-unit">min<\/span>/);
+  assert.doesNotMatch(page.innerHTML, /wheel-backdrop|wheel-done/);
+  // A tap outside the dropdown closes it.
+  page.onclick({ target: { closest: () => null } });
+  assert.equal(card._editing.wheel, undefined);
+  open('start');
   const hours = page.innerHTML.split('data-part="hour"')[1].split('data-part="minute"')[0];
   const minutes = page.innerHTML.split('data-part="minute"')[1];
   assert.equal((hours.match(/class="wheel-item/g) || []).length, 24);
