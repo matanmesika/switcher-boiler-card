@@ -152,7 +152,7 @@ test('selected days repeat and editing preserves schedule tags and dates', () =>
   assert.equal(p.timeslots[0].actions[0].service_data.timer_minutes, 45);
 });
 
-test('new schedule uses native time inputs and starts with every day unselected', () => {
+test('new schedule uses 24-hour hour and minute lists and starts with every day unselected', () => {
   const card = new (elements.get('switcher-boiler-control-card'))();
   const page = {};
   card._root = { querySelector: () => page };
@@ -160,13 +160,27 @@ test('new schedule uses native time inputs and starts with every day unselected'
   card._renderSchedules();
   page.onclick({ target: { closest: (selector) => selector === '[data-add]' ? {} : null } });
   assert.equal(card._editing.days.size, 0);
-  assert.equal((page.innerHTML.match(/class="time-control"/g) || []).length, 2);
+  assert.equal((page.innerHTML.match(/class="time-control time-24"/g) || []).length, 2);
   assert.equal((page.innerHTML.match(/aria-pressed="false"/g) || []).length, 7);
-  assert.equal((page.innerHTML.match(/type="time" lang="en-GB" dir="ltr" step="60" required/g) || []).length, 2);
-  assert.doesNotMatch(page.innerHTML, /<select/);
-  page.onchange({ target: { type: 'time', dataset: { field: 'start' }, value: '18:05' } });
+  assert.doesNotMatch(page.innerHTML, /type="time"/);
+  assert.doesNotMatch(page.innerHTML, /AM|PM/);
+  assert.equal((page.innerHTML.match(/data-part="hour"/g) || []).length, 2);
+  assert.equal((page.innerHTML.match(/data-part="minute"/g) || []).length, 2);
+  const hourList = page.innerHTML.split('data-part="hour"')[1].split('</select>')[0];
+  assert.equal((hourList.match(/<option/g) || []).length, 24);
+  assert.match(hourList, /value="00"/);
+  assert.match(hourList, /value="23"/);
+  const minuteList = page.innerHTML.split('data-part="minute"')[1].split('</select>')[0];
+  assert.equal((minuteList.match(/<option/g) || []).length, 60);
+  card._editing.start = '06:00';
+  page.onchange({ target: { dataset: { field: 'start', part: 'hour' }, value: '18' } });
+  page.onchange({ target: { dataset: { field: 'start', part: 'minute' }, value: '05' } });
   assert.equal(card._editing.start, '18:05');
-  page.onchange({ target: { type: 'time', dataset: { field: 'stop' }, value: '23:59' } });
+  card._editing.stop = '06:30';
+  page.onchange({ target: { dataset: { field: 'stop', part: 'hour' }, value: '23' } });
+  page.onchange({ target: { dataset: { field: 'stop', part: 'minute' }, value: '59' } });
+  assert.equal(card._editing.stop, '23:59');
+  page.onchange({ target: { dataset: { field: 'stop', part: 'hour' }, value: '7' } });
   assert.equal(card._editing.stop, '23:59');
 });
 
