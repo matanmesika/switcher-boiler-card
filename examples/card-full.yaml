@@ -1,5 +1,5 @@
 # Every option. Leave out whatever you don't need.
-type: custom:switcher-boiler-card
+type: custom:switcher-boiler-control-card
 entity: switch.boiler                       # required: the Switcher switch
 name: Switcher Touch
 

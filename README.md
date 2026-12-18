@@ -1,7 +1,7 @@
-# Switcher Boiler Card
+# Switcher Boiler Control Card
 
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=matanmesika&repository=switcher-boiler-card&category=plugin)
-[![Release](https://img.shields.io/github/v/release/matanmesika/switcher-boiler-card)](https://github.com/matanmesika/switcher-boiler-card/releases/latest)
+[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=matanmesika&repository=switcher-boiler-control-card&category=plugin)
+[![Release](https://img.shields.io/github/v/release/matanmesika/switcher-boiler-control-card)](https://github.com/matanmesika/switcher-boiler-control-card/releases/latest)
 
 A Home Assistant dashboard card for a **Switcher water heater** (any boiler switch from the [Switcher integration](https://www.home-assistant.io/integrations/switcher_kis/), such as the Switcher Touch or V2). It brings the Switcher app's three screens, **Home**, **Schedule** and **History**, into your dashboard.
 
@@ -13,19 +13,19 @@ Captured from the card with data from a real Home Assistant installation (Switch
 
 | Off | Running | Timer over one hour |
 | :---: | :---: | :---: |
-| ![Home, off](https://raw.githubusercontent.com/matanmesika/switcher-boiler-card/main/docs/screenshots/home-off.png) | ![Home, running](https://raw.githubusercontent.com/matanmesika/switcher-boiler-card/main/docs/screenshots/home-on.png) | ![Home, 1:30 timer](https://raw.githubusercontent.com/matanmesika/switcher-boiler-card/main/docs/screenshots/home-timer.png) |
+| ![Home, off](https://raw.githubusercontent.com/matanmesika/switcher-boiler-control-card/main/docs/screenshots/home-off.png) | ![Home, running](https://raw.githubusercontent.com/matanmesika/switcher-boiler-control-card/main/docs/screenshots/home-on.png) | ![Home, 1:30 timer](https://raw.githubusercontent.com/matanmesika/switcher-boiler-control-card/main/docs/screenshots/home-timer.png) |
 
 ### Schedule
 
 | Schedules | New schedule | No schedules yet |
 | :---: | :---: | :---: |
-| ![Schedules](https://raw.githubusercontent.com/matanmesika/switcher-boiler-card/main/docs/screenshots/schedule.png) | ![New schedule](https://raw.githubusercontent.com/matanmesika/switcher-boiler-card/main/docs/screenshots/schedule-edit.png) | ![Empty schedule page](https://raw.githubusercontent.com/matanmesika/switcher-boiler-card/main/docs/screenshots/schedule-empty.png) |
+| ![Schedules](https://raw.githubusercontent.com/matanmesika/switcher-boiler-control-card/main/docs/screenshots/schedule.png) | ![New schedule](https://raw.githubusercontent.com/matanmesika/switcher-boiler-control-card/main/docs/screenshots/schedule-edit.png) | ![Empty schedule page](https://raw.githubusercontent.com/matanmesika/switcher-boiler-control-card/main/docs/screenshots/schedule-empty.png) |
 
 ### History
 
 | Runs | Electric costs |
 | :---: | :---: |
-| ![History](https://raw.githubusercontent.com/matanmesika/switcher-boiler-card/main/docs/screenshots/history.png) | ![Electric costs](https://raw.githubusercontent.com/matanmesika/switcher-boiler-card/main/docs/screenshots/costs.png) |
+| ![History](https://raw.githubusercontent.com/matanmesika/switcher-boiler-control-card/main/docs/screenshots/history.png) | ![Electric costs](https://raw.githubusercontent.com/matanmesika/switcher-boiler-control-card/main/docs/screenshots/costs.png) |
 
 ## Features
 
@@ -49,28 +49,32 @@ Captured from the card with data from a real Home Assistant installation (Switch
 | An energy sensor with statistics | Electric costs | See [Energy and cost](#energy-and-cost). |
 | A water temperature sensor | Water Temperature | Any sensor, for example a probe on the boiler. The Switcher doesn't measure it. |
 
+## Upgrading from v1.x
+
+Version 2.0.0 has a new repository and custom element name to coexist with the other Switcher boiler card. Back up your dashboard configuration, install this renamed repository, replace `type: custom:switcher-boiler-card` with `type: custom:switcher-boiler-control-card` for cards from this project only, and ensure the resource points to `/hacsfiles/switcher-boiler-control-card/switcher-boiler-control-card.js` (or the new manual resource path below). Remove the old resource only if it belongs to this project. Keep your existing entities, helpers, scripts and schedules unchanged.
+
 ## Installation
 
 ### HACS (recommended)
 
-[![Open your Home Assistant instance and open a repository inside HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=matanmesika&repository=switcher-boiler-card&category=plugin)
+[![Open your Home Assistant instance and open a repository inside HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=matanmesika&repository=switcher-boiler-control-card&category=plugin)
 
-1. Click the button above, or in **HACS → ⋮ → Custom repositories** add `https://github.com/matanmesika/switcher-boiler-card` with type **Dashboard**.
-2. Find **Switcher Boiler Card** in HACS and choose **Download**.
+1. Click the button above, or in **HACS → ⋮ → Custom repositories** add `https://github.com/matanmesika/switcher-boiler-control-card` with type **Dashboard**.
+2. Find **Switcher Boiler Control Card** in HACS and choose **Download**.
 3. Reload the browser (on the phone app: close and reopen it).
 
 ### Manual
 
-Copy [`dist/switcher-boiler-card.js`](dist/switcher-boiler-card.js) to `<config>/www/`, then add `/local/switcher-boiler-card.js` as a **JavaScript module** under **Settings → Dashboards → ⋮ → Resources**.
+Copy [`dist/switcher-boiler-control-card.js`](dist/switcher-boiler-control-card.js) to `<config>/www/`, then add `/local/switcher-boiler-control-card.js` as a **JavaScript module** under **Settings → Dashboards → ⋮ → Resources**.
 
 ## Setup
 
 ### Automatic
 
-Add the card from the dashboard editor (**Add card → Switcher Boiler Card**). The editor picks your Switcher switch for you. In YAML, only the switch is needed:
+Add the card from the dashboard editor (**Add card → Switcher Boiler Control Card**). The editor picks your Switcher switch for you. In YAML, only the switch is needed:
 
 ```yaml
-type: custom:switcher-boiler-card
+type: custom:switcher-boiler-control-card
 entity: switch.boiler
 ```
 
@@ -88,7 +92,7 @@ Add `temperature` for the water temperature, and `energy` with `cost` or `price_
 Open the card's editor to choose every sensor, timer and script yourself. Anything you set by hand always replaces what the card detects. All options are in [examples/card-full.yaml](examples/card-full.yaml):
 
 ```yaml
-type: custom:switcher-boiler-card
+type: custom:switcher-boiler-control-card
 entity: switch.boiler
 name: Switcher Touch
 temperature: sensor.boiler_water_temperature
@@ -160,7 +164,7 @@ Prefer your own? Use scripts if your own automations should handle every run, fo
 | Automation *Boiler - Timer end* | Turns the boiler off when the timer finishes, and cancels the timer when the boiler is turned off some other way. |
 
 ```yaml
-type: custom:switcher-boiler-card
+type: custom:switcher-boiler-control-card
 entity: switch.boiler
 timer: timer.boiler_timer
 run_script: script.boiler_run_timer
@@ -189,7 +193,7 @@ Then set `energy: sensor.boiler_energy_monthly` (and optionally `energy_total: s
 - **The dial stops before you want:** the longest timer follows the device's Auto Shutdown. Raise it from the card, or set `max_minutes`.
 - **The Schedule page is empty or won't save:** install the Scheduler integration and restart Home Assistant.
 - **No costs:** `energy` needs a sensor with long-term statistics (`state_class: total` or `total_increasing`) and a price (`cost` or `price_per_kwh`).
-- **An old version still shows after an update:** reload the browser, or close and reopen the phone app. The browser console shows the loaded version (`SWITCHER-BOILER-CARD v…`).
+- **An old version still shows after an update:** reload the browser, or close and reopen the phone app. The browser console shows the loaded version (`SWITCHER-BOILER-CONTROL-CARD v…`).
 
 This is an unofficial project, not affiliated with Switcher.
 
@@ -203,7 +207,7 @@ This is an unofficial project, not affiliated with Switcher.
 
 כרטיס ל־Home Assistant לדוד חשמל של **Switcher**, עם שלושת המסכים של האפליקציה: **בית**, **תזמון** ו**היסטוריה**.
 
-**התקנה:** HACS → Custom repositories → `https://github.com/matanmesika/switcher-boiler-card` (סוג Dashboard) → Download, ואז רענון הדפדפן.
+**התקנה:** HACS → Custom repositories → `https://github.com/matanmesika/switcher-boiler-control-card` (סוג Dashboard) → Download, ואז רענון הדפדפן.
 
 **הגדרה אוטומטית:** בוחרים רק את מתג הדוד (`entity`). הכרטיס מוצא לבד את חיישני ההספק, הזרם, הזמן הנותר והכיבוי האוטומטי של אותו מכשיר. הוא מפעיל את הדוד עם הטיימר המובנה של Switcher (עד 150 דקות), כך שהדוד נכבה בזמן.
 

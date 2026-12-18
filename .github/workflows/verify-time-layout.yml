@@ -20,4 +20,4 @@ jobs:
       - name: Check mobile layout
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/layout/node_modules/playwright
-        run: node tests/time-layout-check.cjs switcher-boiler-card
+        run: node tests/time-layout-check.cjs switcher-boiler-control-card
