@@ -15,7 +15,7 @@ const context = vm.createContext({
   customElements: { get: (n) => elements.get(n), define: (n, c) => elements.set(n, c) },
   CustomEvent: class { constructor(type, o) { this.type = type; Object.assign(this, o); } }, setTimeout, clearTimeout,
 });
-const source = fs.readFileSync(path.join(__dirname, '../dist/switcher-boiler-card.js'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '../dist/switcher-water-heater-card.js'), 'utf8');
 vm.runInContext(source, context);
 const get = (name) => vm.runInContext(name, context);
 
@@ -47,7 +47,7 @@ test('automatic setup finds the Switcher sensors on the same device only', () =>
 });
 
 test('manual sensors always win over detected ones', () => {
-  const card = new (elements.get('switcher-boiler-card'))();
+  const card = new (elements.get('switcher-water-heater-card'))();
   card._build = () => { card._built = true; }; card._renderHome = () => {}; card._loadSchedules = () => {};
   card.setConfig({ entity: 'switch.boiler', power: 'sensor.my_power' });
   card.hass = hass;
@@ -57,7 +57,7 @@ test('manual sensors always win over detected ones', () => {
 });
 
 test('timer limit follows Auto Shutdown and the 150-minute service limit without scripts', () => {
-  const card = new (elements.get('switcher-boiler-card'))();
+  const card = new (elements.get('switcher-water-heater-card'))();
   card._hass = hass;
   card.setConfig({ entity: 'switch.boiler', auto_shutdown: 'sensor.boiler_auto_shutdown' });
   assert.equal(card._limit(), 150);
@@ -81,7 +81,7 @@ test('Home Assistant 2026.12 Switcher sensors: shutdown time and auto-off are fo
   assert.equal(get('leftSeconds')({ state: 'unknown', attributes: { device_class: 'timestamp' } }), undefined);
   assert.equal(get('durationSeconds')(h.states['sensor.boiler_auto_off']), 7200);
   assert.equal(get('durationSeconds')({ state: '01:30:00', attributes: {} }), 5400);
-  const card = new (elements.get('switcher-boiler-card'))();
+  const card = new (elements.get('switcher-water-heater-card'))();
   card._hass = h;
   card.setConfig({ entity: 'switch.boiler', auto_shutdown: 'sensor.boiler_auto_off', run_script: 'script.run' });
   assert.equal(card._limit(), 120);
@@ -130,7 +130,7 @@ test('selected days repeat and editing preserves schedule tags and dates', () =>
 });
 
 test('new schedule uses native time inputs and starts with every day unselected', () => {
-  const card = new (elements.get('switcher-boiler-card'))();
+  const card = new (elements.get('switcher-water-heater-card'))();
   const page = {};
   card._root = { querySelector: () => page };
   card._schedules = [];
@@ -148,18 +148,18 @@ test('new schedule uses native time inputs and starts with every day unselected'
 });
 
 test('stub config prefers a switcher_kis switch and the card registers itself', () => {
-  assert.equal(elements.get('switcher-boiler-card').getStubConfig(hass).entity, 'switch.boiler');
-  assert.ok(elements.get('switcher-boiler-card-editor'));
-  assert.equal(context.window.customCards[0].type, 'switcher-boiler-card');
+  assert.equal(elements.get('switcher-water-heater-card').getStubConfig(hass).entity, 'switch.boiler');
+  assert.ok(elements.get('switcher-water-heater-card-editor'));
+  assert.equal(context.window.customCards[0].type, 'switcher-water-heater-card');
 });
 
 test('entity is required', () => {
-  const card = new (elements.get('switcher-boiler-card'))();
+  const card = new (elements.get('switcher-water-heater-card'))();
   assert.throws(() => card.setConfig({}), /entity is required/);
 });
 
 test('editor drops cleared fields and reports the new config', () => {
-  const editor = new (elements.get('switcher-boiler-card-editor'))();
+  const editor = new (elements.get('switcher-water-heater-card-editor'))();
   editor._render = () => {};
   editor.setConfig({ entity: 'switch.boiler', power: 'sensor.boiler_power' });
   editor._config = { entity: 'switch.boiler', power: 'sensor.boiler_power' };
@@ -171,21 +171,21 @@ test('editor drops cleared fields and reports the new config', () => {
 });
 
 test('only overflowing sections scroll; the home page never does and costs stay compact', () => {
-  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../dist/switcher-boiler-card.js'), 'utf8');
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../dist/switcher-water-heater-card.js'), 'utf8');
   assert.match(src, /\.page \{[^}]*overflow: hidden;/);
   assert.match(src, /\.sub-body \{[^}]*overflow-y: auto;/);
   assert.match(src, /\.costs \.bars \{ height: 104px;/);
 });
 
 test('optional logo must be a local URL', () => {
-  const Card = elements.get('switcher-boiler-card');
+  const Card = elements.get('switcher-water-heater-card');
   const card = new Card();
   card.setConfig({ entity: 'switch.boiler', logo: '/local/mesika/switcher-logo.webp' });
   assert.throws(() => card.setConfig({ entity: 'switch.boiler', logo: 'https://example.com/logo.png' }));
 });
 
 test('brand logo comes with the card, chosen by the manufacturer; none hides it', () => {
-  const Card = elements.get('switcher-boiler-card');
+  const Card = elements.get('switcher-water-heater-card');
   const card = new Card();
   card.setConfig({ entity: 'switch.boiler' });
   card._hass = { states: {}, entities: { 'switch.boiler': { device_id: 'd1' } }, devices: { d1: { manufacturer: 'Switcher' } } };
@@ -204,13 +204,13 @@ test('Max Temperature choices come from the entity min/max/step and keep the cur
 });
 
 test('the info row fits however many boxes are shown', () => {
-  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../dist/switcher-boiler-card.js'), 'utf8');
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../dist/switcher-water-heater-card.js'), 'utf8');
   assert.match(src, /\.info \{[^}]*grid-auto-flow: column;/);
   assert.match(src, /<label class="limit" hidden>/);
 });
 
 test('price per kWh: the helper entity first, then the fixed price, then cost / energy', () => {
-  const card = new (elements.get('switcher-boiler-card'))();
+  const card = new (elements.get('switcher-water-heater-card'))();
   const states = { 'input_number.price': { state: '0.6352' }, 'sensor.cost': { state: '6' }, 'sensor.energy': { state: '10' } };
   card._hass = { states };
   card._config = { price_entity: 'input_number.price', price_per_kwh: 0.5, cost: 'sensor.cost', energy: 'sensor.energy' };
@@ -229,7 +229,7 @@ test('everything you can tap uses the shared hover (glow and light fill), like t
   // No card-only tab hover: the tabs use the shared one.
   assert.doesNotMatch(css, /\.nav button:hover/);
   assert.doesNotMatch(css, /\.subtabs button:hover/);
-  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'dist', 'switcher-boiler-card.js'), 'utf8');
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'dist', 'switcher-water-heater-card.js'), 'utf8');
   assert.match(src, /--card-hover: var\(--card-glow\), inset 0 0 0 999px/);
   assert.match(src, /:focus-visible \{ outline: 2px solid var\(--primary-color\); outline-offset: 2px; \}/);
 });
@@ -299,7 +299,7 @@ test('editor offers the cost option and the entities it fills', () => {
 });
 
 test('the once-a-second tick redraws only while the boiler is on, and only what changed', () => {
-  const card = new (elements.get('switcher-boiler-card'))();
+  const card = new (elements.get('switcher-water-heater-card'))();
   let draws = 0;
   card._renderHome = () => { draws++; };
   card._config = { entity: 'switch.boiler' };
@@ -469,7 +469,7 @@ test('safety: sensor lost, backup runtime limit and failed on/off follow the cho
 });
 
 test('letting go of the knob on a new time starts the boiler; a tap without turning does nothing', () => {
-  const card = new (elements.get('switcher-boiler-card'))();
+  const card = new (elements.get('switcher-water-heater-card'))();
   const on = {};
   const knob = { addEventListener: (type, fn) => { on[type] = fn; }, setPointerCapture() {} };
   const dial = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 200, height: 200 }) };
