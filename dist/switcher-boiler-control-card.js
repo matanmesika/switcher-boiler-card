@@ -4,7 +4,7 @@
 // sensors and uses the integration's timer service. Optional scripts let your own
 // automations handle runs. Schedules use the Scheduler integration; history and costs
 // come from the recorder.
-const CARD_VERSION = '2.0.3';
+const CARD_VERSION = '2.0.4';
 // Brand logos shipped with the card, chosen by the device's manufacturer (logo: none hides it, logo: <url> overrides).
 const BRAND_LOGOS = {
   switcher: 'data:image/webp;base64,UklGRtQPAABXRUJQVlA4TMgPAAAvv8AvAFWD4rZtHGn/tZPr9RcRE8D1+/vZqbU9TBk2czyHY9yAoVW+u7+fY8Tr/P+qSXLuapmZmZmZmXfNzG1mZvYyMzMzMzPjOeet9+1ud7jcNzA3YIxaKh1NZKrMTKN/8uZWRX0BxsWw861opEWz3TdgqmxyQ+to8QY46o3MVJprMEatX9J5aTGytAw3sNFki5G5c2fsrHNLr/ROZOpsIlOpItNidWQMmX+RqaLdyOnfbEeTGcPFaCTMJ5rJS4uRpdZRX0NHm72mCJf3BiYyf5KJzJ23dAwRVlZ5q6NJW68j3wBnHW1aOh3NDSxGcyJTRavJOzNTZ8Zo1KFxYPEGzMzRSKVXcGrbdq3Mtf+v6RhfCSUKsECHi+iAQYvSHL6Ctm0Y7/NHvP5PAJ36/1VbjoRhnrv3PsPMzMzMzMxQMYMAZmbGipknzMzMnAtVOBHwRKR6XaC+bTQwC4mZW54u61iJgUhKfR0EZB0jp5p1NTw36aPjdaMh65XTvWpETDtV7ETBro+beLkr5dPw+5db0iia9lqZPlbiJB3210oc3Fqybdum7bR38Gzbqtm2bb/3AVbJKtq27TjZuMZx8iV2EEaSmX/Cn/4LTv8n4PAcxf9R/o/y/5GreLgc5gDY22Vs4jrv467X+NzLfe0lvd2S3275L7u2++5w21u8yv1fBOAmrb+yDoscjsyJdD68wIMWWlbQbaZenuflajgDY47pYTriGUP0f0xJ4dvtOTqvPU0J8BB6RT2+qks8YuaJLa/I3QoOzsJUYRiBCHCEYRgBwyGHqeE8nLkqh7ssv9yE4O10lD2zeQ4CCnIYNH26fbbGwUE7Bx4DAZtTquxFuHBnDA2EoxCTQUwWH5HPR7aAGPGCS8P1vTC4MP3h0omo7p8lsQDWD0ImlUPTNB9GI50BibeHdT+uP6ZFA2sTkY/jcIxSSoVsIqKQwdjLJGdm9eOEJ+w0hP2wcBbIWkCEHfDg7A4kbcuitBc6BxIPman53HLxBIrhUEBESsBY54Ocw2QsDu2RBtcgIktZgmdw3+hhvZNA2TGPwlBUWBsLYUtkYBnMi86BhxAeMledzXCBN4mIlH0imBGk3NG2nJkuk9tlchovbPHL+CNfeA0fWXaCEOk3OIg5YSfhKXRbEC2dN106KTWfza8aDBH5BcwJrqTF3C4rqBvc62laAPCEsS7399T6V2N7uZ54SUSkoXDpRrY9vGDZVFRFMyaHQlzirSKJSAqqqmVQUdHUVERFvVQUVFTT5SaF4R3zniIi2xJs/j8QUgDC37soxcXpgIfQxrSqdJQIRyEiSvh5eV7zlmUQwVUUUFEvES8VPB3bghRFcIqkoAlOES8VXFXcnEL63xJb4+qnABEZDhWajOm1D4hzk8Jzer14zFhDeyaay2L7yP4xx7u73qN0+XxUYX/85M7YFXtHQMho1a7pjzoel32yZ8a/kTgE6H8ADgygHnsC9s8L7JTdclEQNwX2xR2efTdUgbociH79IdkDO2e/pOeEf/GYiUqfwbVwBJHNVJcNsiWuIF2kgKt8Pb/8Del93cen+8QM6t95Fe9KXwPfAzOr+riQ4SdLMYFeA4Pno7AZht1gvsyP/NTL5UG5MoeBh2U1tCCAcuU1c2+4KY9JxdZRHpB4Y2CE9RLMm2IxiCtRlFveK8tjkSyY2rH3xHZB3arO9+W1QVBaBOvib1GHYh6VFVDK54PS6vgaBAyPzvzpyyPQpxhvmPS8ILMq+6wAEPl/y6Bga2zhKUMD22O71fz+EfmBc5iRiIbTYmG3xjfgpI3J9S8oEEShlMzVn9onvn2c9FA5JG1huFjWQLd1MHnR73Ny5aG5wT3iIswQx1Woy6rxTwsd8Gd2dMtPPqaiYthFEdH7oRRPvTiWxuKZOg7uCxUlWSrxA1EMh6+CiskXRBw8GQIqB2OY37BBfuRheADWRCm8PoKhu/84TFJTXDlr5x3Tw+F/dO3eNPxpAIf8LAEiWKZXN5y08IipBw4M013QSngzNvbNBCua6a//0DxiKjgpoc/ApPuI+jqU6NNNKO2rvgq6F/dLfMWZ+wPshmH+SinwYfkVIigY3jEO/hYB5aAsioVxQByPh2MDxFsBV6FrWPtI7I16qR//4WkIHwsMyTIpBX1aRoFUPhj50ochKPeOf+kqnLvg+OEfIoZHJpg1vyH2CGk/4PtPj69k3PkFIsMH0krXcHH1t07eZe+6W3vKUIZi8nBVzljKUMapWjtzh6P1mEeN3WAmaZlLyZCSueYDs7l+CzlwcBf2QUP4hyAiyiEYm98GVNXGlQgI6yYIemJAOF+wSjCpbA4xqgiVN1gQp8V9C4R19UrSJxg+G6gCx/LbEGGvxBMUSIwxhjvEA1BH0AaqmqYdztG/6tAzKVh+ScZfkctc7W54CDkpNVoaLp4GIcW0mKrAAwUeEogwDQE6JwTqreUpQ4Vx23/NjO2hZT0lrHb90ebPtjm7A3UxbJpwOowAJDwUDR2AMeEfIiiF/6irrUDAMKF/H1Dw+tq4LwIYHgO/jYKoqhgGzI87oMnYsCeJgooMbRg+ioRP9x8OEpyGMUElBR6FcDHsFzWku7DF+XPXb02MrH6tb0JJ77IqxOA6z6JASJllLjKz5v31kIUesvCVfp5e90pfblCFlEN5l/sX5MdHvuvY57/3u7YZaHPZWrY9uBtOU3N3qOAUfbHe3wTfVHMsDMKkwf0wrGYUinAvxJsgHcLd4m8WMTiN3m6hbBwkmSC4pQpO1ebitCQ0xrdUcdOu8bbhkPBo+PMgpH3o857eSmjf93/oiy75qrv/CmHcZ+3sb+44xxEc/Qf3ETPhWT/rMzxn6Ztsr/dzhHElqQOUtpA+vZk87+ZT79XVb/QAGXVolC0TjkExbAr/C3uGH4Yo0lzaDRS4f8qiDAh2Ceqi/PTdsx3QZNapx8dNmCI/HoYBpdF4cIv4FhQ4p38mNek7eS6ymz7YzNFmjw4WVGJ5fud9m0z4RnUM4KT0jO+BMW2dBSb3uywpaqZX3TctWWvPtaVcFHUI1wunw4i6AMLAsHYEajhTvnKb1HwARhkaDx9FQgfKoMgE82ZixMVVMXXFyhQa4x4IY4v7AlGn8Idxd5f7hgzsdHKRjbaSFxOAjrvsfJObobsJ4TqP+mpBed/gbsQAN7n6TnvjhCgHJ5rjF220jQz0mjSMtwigYkRRVeT4wQ5BlJVQKwNLL40KPx2eGDFebV6F3qXKFMRomSaJPwmVPvkq3IWW8AMyt/3ZaiIbtd4SpwTCEivyOhuOaWaHWZNdkBKQAEmvKSNrt5nd44bynXHtOw5OcIqC4cv8JyPhyvEYkiWzaM5MwsNQ8yBg0nSWFIC0XdRD+dv45i63y8Rp2yMble8EFABhKfFqRnRfaohz5zO/51ZnQ8ownPK37VlrZ9hNvLT/Swd+sami8TQzjADF8NjE3UjYEeFvw6WD3ULCeon/EOlklkMw6wSefZrCWTK37Wm3NirfSdyAizQWFXfkTfJpIOaK/MIdcHcr90Kh5Z9XQG0x9MP/+O1rosKuKPauV54s7gGPTM2l0ELv0kDHR7tthI6t9H2zf5977fD/uFTmbtkrslHrXfF0kcbvkVgi3VyZ38/DfOGUkbXlu48XqsCBGH3a7lMU41XTX4UnGB6cHLoVbwQzho0wsFSXoCm0dWR9SgOf4JqjPCcqYDK18+QiG7VvbdRD4hYXZ3kP1yZWwMRnf7O3OxmHHRdlVDTHL9po67PXpAAiuN6yKf4mRJgivgiFJVAnSv8b1BX46fDSCIYOdCL5K5N6xvaYnLV2jk+6JuoCiQ0Znft9TDPP+2xOLUjc9Sw5a+25tpj9x0tEQVXEJPQNm56AhK41DwaDS22IMKZ0ch4R/8kwmVPVtI1TUXcRdbk/MjFu82OtjbYxv+/F4cKeTx7lpv58L6fghLgrn72tWHuu553pzKRRtP/sxaOS8NPhPPqL/jkxhrvGm0TbwtMiqTSmUFe8UQpAWkS/vXQlhFQdr5+JZMuZ8lzZObae8Tj8mQfTA0yPd2HKNzmXjXLbDe7K4C+cDXVR5NuD82Gointzu/z5EGGbxG9Pc3hRNLWsA7S5dFQP5alf5RdRs3TKZJiuONhDGbpr6jPHjlMe2chOeVFO6MFf3OEOf4Gnsqe0RtZmX+PkqIvhmxbMO6rxqG8q9kPgLYKqMQ2jUKEqnO6aNccHUpkkfm8X4Q3zQ9TNaPfb90RMXZkKdAuHqJtodX5XUOCc/jdlpHKQtVHf3LaTShnrv/BNHDNdE3fD/9d8LYk6jJ48rr0oIpwp7Dv7AARVmht6lCZBUjB8U013MYDht2tmIXFJeDd/pjS9o9+VxMVQUTpLR2BaRkabnaz96KOi6VA+rPVc1mZbdxA8hcHxDZ4dRESgLZ4HwfCk+fVR/CYMGH4h+NpgQkxK1/BfhcQYFbZH/viCcXLNpng2SMsd8nXXRIwxhrPcvlnVZEoZXW6rs/ZN2iuRMikctTWy1s4x5ZVRN5TGuOkX6wEm/rIgeC0E4ahxvtQXAeHlgzB4diQFYdL4BuPhVDMgbrwyziutB78RSYdR3sE/8Y1wjv7Q+BqI41iZkdZeURTZ593K7DOopqQKe0ivOay1tvzDSFH1vyrifO8pvrOtIoz9a6CgJH2ChhuhjsFxafg1UZea/8cg3Dt+/tJdu06Lod8J4uGNPd/xgen2bP7YcVo2/5MQ0aHNfviG1z/WmdZEKW4UxXDOmowA+83IN7FR1Pd53+TkCuqlUNhFBs1xLmuj573IIc5SQSl8wIoJwjgOTvAqv4YCCF8bNxuHYiaP3wDF8Yz+zBhUC7e7Yhg2XAoj7I43LMW+78cN90wVqmX5s/iTEJT/OlZTKYzDYvOEKA7/wplRdp3tJIqi6n+yrUPG4aoAcqPyj47OZa3d3EFun2doKijoxLdsecsfHgGCUxk340A8J/61ShflLK81AsU5brLsTONQBCZ9+Vl+6uY9hoIAetQ7JLgrs/3aRCgo1B91srd86oG4KleecSiaEWWHuVx1FFXbKNdju7PnTGQAkhFHLc+NzFprzxVdrh9K6iq4q9JxquAtirso6VfBXRwdo2KGXM7a6qy1v5grj3LjbX+2n+dpn6O83UbW2nNFl/thtCygIiKqpKgiXiLqoaIuoCKiDhAxxojgLpKKirqAilNxV9EMoZgdzeXmiLJZa6MoGpkbNCg3pfWco7UfShevorvNyF7Vka221kaubtGg9r0Epct43HZmm7OliaJz2chWW2sja6PsuXo9ww5mIpQuYlXMx83QWj6ljTY31dXZt4uy2ZGv0T7kLKB0KSuYs3xY+xxbnVxLr1653BfOMeizq0CVLuxC1eCdc8svmOypf3j8EYaj+D/K/1H+PzI3AQ==',
@@ -135,56 +135,7 @@ const hoursText = (seconds) => {
 const esc = (text) => String(text ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const isoDay = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 
-
-// Locale-independent 24-hour clock. Draft-only state, never persisted in schedule payloads.
-function scheduleClockPanel(draft, labels) {
-  const field = draft.clock;
-  if (!['start', 'stop'].includes(field)) return '';
-  const [hour, minute] = draft[field].split(':').map(Number);
-  const part = draft.clockPart === 'minute' ? 'minute' : 'hour';
-  const choices = part === 'hour' ? Array.from({length:24}, (_, i) => i) : Array.from({length:12}, (_, i) => i*5);
-  const dots = choices.map(i => {
-    const inner = part === 'hour' && (i === 0 || i > 12);
-    const angle = (part === 'hour' ? i % 12 : i / 5) * Math.PI / 6;
-    const r = inner ? 28 : 43;
-    const x = 50 + Math.sin(angle)*r, y = 50 - Math.cos(angle)*r;
-    return '<button type="button" class="clock-dot" data-action="clock-pick" data-value="' + i + '" aria-pressed="' + (i === (part === 'hour' ? hour : minute)) + '" style="left:' + x.toFixed(2) + '%;top:' + y.toFixed(2) + '%">' + pad(i) + '</button>';
-  }).join('');
-  return '<div class="schedule-clock" dir="ltr"><div class="clock-heading"><button type="button" data-action="clock-hour" aria-label="' + esc(labels.hour) + '" aria-pressed="' + (part === 'hour') + '">' + pad(hour) + '</button> : <button type="button" data-action="clock-minute" aria-label="' + esc(labels.minute) + '" aria-pressed="' + (part === 'minute') + '">' + pad(minute) + '</button></div><div class="clock-face" role="group" aria-label="' + esc(labels[part]) + '">' + dots + '</div>' + (part === 'minute' ? '<label class="clock-exact">' + esc(labels.minute) + '<select data-field="' + field + '" data-part="minute">' + Array.from({length:60},(_,i)=>'<option value="'+pad(i)+'"'+(i===minute?' selected':'')+'>'+pad(i)+'</option>').join('') + '</select></label>' : '') + '<button type="button" class="clock-done" data-action="clock-done">' + esc(labels.done) + '</button></div>';
-}
-function scheduleClockAction(draft, action, value) {
-  if (!draft) return false;
-  if (action === 'clock-open' && ['start','stop'].includes(value)) {
-    draft.clock = draft.clock === value ? undefined : value;
-    draft.clockPart = 'hour';
-    return true;
-  }
-  if (!['start','stop'].includes(draft.clock)) return false;
-  if (action === 'clock-done') { draft.clock = undefined; return true; }
-  if (action === 'clock-hour' || action === 'clock-minute') { draft.clockPart = action.slice(6); return true; }
-  if (action !== 'clock-pick') return false;
-  const n = Number(value), minute = draft.clockPart === 'minute';
-  if (!Number.isInteger(n) || n < 0 || n > (minute ? 59 : 23)) return false;
-  const parts = draft[draft.clock].split(':');
-  parts[minute ? 1 : 0] = pad(n);
-  draft[draft.clock] = parts.join(':');
-  if (!minute) draft.clockPart = 'minute';
-  else draft.clock = undefined;
-  return true;
-}
-
 const STYLE = `
-  .time-control.clock-open { display:flex; align-items:center; justify-content:center; gap:6px; width:100%; min-height:46px; padding:4px; color:var(--primary-text-color,var(--sb-text)); font:inherit; font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; cursor:pointer; }
-  .schedule-clock { display:grid; justify-items:center; gap:8px; padding:8px; min-width:0; }
-  .clock-heading { display:flex; align-items:center; gap:6px; font-size:24px; font-weight:700; }
-  .schedule-clock button { color:var(--primary-text-color,var(--sb-text)); border:1px solid var(--divider-color,var(--sb-line)); background:var(--card-background-color,var(--sb-fill)); font:inherit; cursor:pointer; }
-  .clock-heading button,.clock-done { padding:6px 14px; border-radius:12px; }
-  .clock-face { position:relative; width:min(100%,260px); aspect-ratio:1; border-radius:50%; background:color-mix(in srgb,var(--primary-text-color,var(--sb-text)) 7%,transparent); }
-  .clock-face .clock-dot { position:absolute; translate:-50% -50%; width:12%; aspect-ratio:1; padding:0; border-radius:50%; display:grid; place-items:center; font-size:clamp(11px,3vw,14px); font-variant-numeric:tabular-nums; }
-  .schedule-clock button[aria-pressed=true] { background:var(--primary-color,var(--sb-accent)); color:var(--text-primary-color,#fff); }
-  .clock-exact { display:flex; align-items:center; gap:10px; font-size:14px; }
-  .clock-exact select { font:inherit; padding:6px; border-radius:8px; color:var(--primary-text-color,var(--sb-text)); background:var(--card-background-color,var(--sb-fill)); }
-
   :host { --sb-accent: var(--switcher-accent, #ec6650); --sb-warm: #f6c77d; --sb-text: var(--primary-text-color); --sb-muted: var(--secondary-text-color); --sb-line: var(--divider-color); --sb-fill: color-mix(in srgb, var(--primary-text-color) 6%, transparent); }
   ha-card { overflow: hidden; padding: 0; }
   .title { font-size: 18px; font-weight: 700; }
@@ -787,9 +738,9 @@ class SwitcherBoilerCard extends HTMLElement {
 
   _renderForm(page) {
     const edit = this._editing;
-    const picker = (key, label) => `<label>${label}<button type="button" class="time-control clock-open" dir="ltr" data-action="clock-open" data-value="${key}" aria-expanded="${edit.clock === key}">${esc(edit[key])}<ha-icon icon="mdi:clock-outline"></ha-icon></button></label>`;
+    const picker = (key, label) => `<label>${label}<span class="time-control"><input type="time" lang="en-GB" dir="ltr" step="60" required data-field="${key}" value="${esc(edit[key])}"></span></label>`;
     page.innerHTML = `<div class="form"><h3 class="center" style="margin:6px 0">${edit.item ? 'Edit Schedule' : 'New Schedule'}</h3>
-      <div class="times">${picker('start', 'Start')}${picker('stop', 'End')}</div>${scheduleClockPanel(edit, {hour:"Hour", minute:"Minute", done:"Done"})}
+      <div class="times">${picker('start', 'Start')}${picker('stop', 'End')}</div>
       <div class="days">${DAYS.map((d) => `<button type="button" data-day="${d}" class="${edit.days.has(d) ? 'on' : ''}" aria-pressed="${edit.days.has(d)}">${DAY_LABEL[d]}</button>`).join('')}</div>
       <div class="muted">No days selected runs once at the next start time.</div>
       ${this._config && !this._config.command_entity && !this._config.schedule_action ? '<div class="muted">Built-in Switcher timer: up to 150 minutes, no script needed.</div>' : ''}
@@ -798,11 +749,9 @@ class SwitcherBoilerCard extends HTMLElement {
     page.oninput = null;
     page.onchange = (event) => {
       const input = event.target;
-      if (input.dataset.part === 'minute' && ['start', 'stop'].includes(input.dataset.field) && /^(?:[0-5]\d)$/.test(input.value)) { edit[input.dataset.field] = edit[input.dataset.field].slice(0,3) + input.value; this._renderForm(page); }
+      if (input.type === 'time' && ['start', 'stop'].includes(input.dataset.field)) edit[input.dataset.field] = input.value;
     };
     page.onclick = async (event) => {
-      const clockButton = event.target.closest('[data-action]');
-      if (clockButton && scheduleClockAction(edit, clockButton.dataset.action, clockButton.dataset.value)) { this._renderForm(page); return; }
       const dayButton = event.target.closest('[data-day]');
       if (dayButton) {
         const day = dayButton.dataset.day;
@@ -838,7 +787,7 @@ class SwitcherBoilerCard extends HTMLElement {
         if (!payload) {
           const error = scheduleDurationError(edit, this._config);
           if (error) { this._err(error); return; }
-          this._err('Select valid start and end times in 24-hour format.');
+          page.querySelector?.('input[type="time"]:invalid')?.reportValidity();
           return;
         }
         const call = edit.item
