@@ -33,7 +33,7 @@ Captured from the card with data from a real Home Assistant installation (Switch
 - **Power button:** turns the boiler on for the chosen time, or off.
 - **Info row:** Auto Shutdown (tap to change it on the device), Max Temperature (optional, tap to change it), water temperature, current and power. Tap any value for its history.
 - **Heating source (optional):** with `solar_valve` set, a chip at the top corner says Solar or Electric while the water is heating.
-- **Schedule:** choose start and end in 24-hour time: each field has an hour list (00–23) and a minute list (00–59), so there is no AM/PM on any device. New schedules have no days selected. Leave all days unselected to run once at the next start time, or select days for a weekly schedule. Add, edit, delete, and switch each one on or off.
+- **Schedule:** choose start and end in 24-hour time: each field shows HH:MM, and tapping it opens an iPhone-style wheel with hours (00–23) and minutes (00–59), so there is no AM/PM on any device. New schedules have no days selected. Leave all days unselected to run once at the next start time, or select days for a weekly schedule. Add, edit, delete, and switch each one on or off.
 - **History:** every run of the last 30 days, grouped by day, with a bar for its length.
 - **Electric costs:** hours of use and cost for any date range, plus a month-by-month chart.
 - **Fixed size:** each page has the same height and scrolls inside the card, so your dashboard doesn't jump.
