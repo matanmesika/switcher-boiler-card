@@ -577,3 +577,42 @@ test('existing catalog card and editor are not overwritten or patched', () => {
   assert.ok(oldCard.has('switcher-boiler-control-card'));
   assert.ok(oldCard.has('switcher-boiler-control-card-editor'));
 });
+
+
+test('command helper routes every action to the automation and permits long timers', () => {
+  const card = new (elements.get('switcher-boiler-control-card'))();
+  card._hass = hass;
+  card.setConfig({ entity: 'switch.boiler', command_entity: 'input_text.boiler_command', max_minutes: 1440 });
+  const calls = [];
+  card._call = (...args) => calls.push(args);
+  card._s = () => ({state:'off'});
+  card._selected = 0;
+  card._power();
+  card._run(240);
+  card._run(0);
+  card._run(1441);
+  card._run(1.5);
+  card._s = () => ({state:'on'});
+  card._power();
+  assert.equal(card._limit(),1440);
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
+    ['input_text','set_value',{entity_id:'input_text.boiler_command',value:'on'}],
+    ['input_text','set_value',{entity_id:'input_text.boiler_command',value:'timer:240'}],
+    ['input_text','set_value',{entity_id:'input_text.boiler_command',value:'off'}],
+  ]);
+  assert.throws(() => card.setConfig({entity:'switch.boiler',command_entity:'switch.invalid'}));
+});
+test('command schedules carry exact wall-clock slot and preserve repeating/one-time semantics', () => {
+  const p = get('schedulePayload')({start:'22:00',stop:'02:30',days:new Set(['sun'])},
+    {entity:'switch.boiler',command_entity:'input_text.boiler_command',schedule_tag:'boiler'});
+  assert.deepEqual(JSON.parse(JSON.stringify(p.timeslots[0].actions)), [{
+    service:'input_text.set_value',service_data:{entity_id:'input_text.boiler_command',value:'schedule:22:00-02:30'}
+  }]);
+  assert.equal(p.repeat_type,'repeat');
+  assert.equal(get('schedulePayload')({start:'22:00',stop:'22:00',days:new Set()},
+    {entity:'switch.boiler',command_entity:'input_text.boiler_command',schedule_tag:'boiler'}),undefined);
+});
+test('command helper setup does not add or modify automations or scripts', async () => {
+  const result = await get('ensureBoilerControl')({}, {command_entity:'input_text.boiler_command'});
+  assert.deepEqual(JSON.parse(JSON.stringify(result.config)), {});
+});

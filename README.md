@@ -126,12 +126,13 @@ cost: sensor.boiler_cost_monthly
 | `price_per_kwh` | from `cost` / `energy` | Price per kWh. Overrides the calculated price. |
 | `costs` | off | Tick **Calculate electricity costs** in the card editor (admin only) to set up the cost sensors: the card uses the energy meter, monthly meter, price helper and monthly cost sensor you already have, and creates only the missing ones as normal helpers on the boiler's device (energy from the power sensor, a monthly utility meter, an `Electricity - Price` helper and a cost template sensor, all named `<name> - Energy`, `<name> - Energy Monthly`, `<name> - Cost Monthly`). It fills `energy_total`, `energy`, `price_entity` and `cost`; save the card to keep them. |
 | `timer` | — | A `timer` helper that your scripts start. The dial shows its time left. |
+| `command_entity` | — | Optional dedicated `input_text` command helper handled by your own server-side automation. Takes precedence over run/off scripts and schedule actions. |
 | `run_script` | — | Script for timed runs. Receives `minutes`. Without it the card uses `switcher_kis.turn_on_with_timer`. |
 | `off_script` | — | Script for the power button when the boiler is on. Without it: `switch.turn_off`. |
 | `schedule_action` | Switcher timer for the slot length | Action a schedule runs at its start time (`service` + `service_data`). |
 | `schedule_tag` | `boiler` | Scheduler tag for this boiler's schedules. Use a different tag for each boiler. |
 | `dial_max` | `60` | Minutes per full turn of the dial. |
-| `max_minutes` | Auto Shutdown | Longest timer. Without `run_script` it's at most 150 (the Switcher service limit). |
+| `max_minutes` | Auto Shutdown | Longest timer. Without `run_script` or `command_entity` it's at most 150 (the Switcher service limit). |
 | `history_days` | `30` | Days shown on the History page. |
 | `auto_off_options` | 1–12 hours | Choices in the Auto Shutdown list (`HH:MM`). |
 
@@ -139,7 +140,7 @@ Theme variables: `switcher-accent` (default `#ec6650`) and `switcher-height` (pa
 
 ### Script-free operation and existing schedules
 
-The basic setup does not create or require scripts. Leave `timer`, `run_script`, `off_script` and `schedule_action` unset to use the Switcher device timer and direct services. The optional advanced setup below is for custom notifications, safety automations, or longer runs. Existing Scheduler entries retain their saved actions until edited and saved. Before switching an existing installation to basic mode, check the schedule actions, automation dependencies and temperature protection; do not delete scripts or helpers that are still referenced. The card does not automatically delete or migrate them.
+The basic setup does not create or require scripts. Leave `timer`, `command_entity`, `run_script`, `off_script` and `schedule_action` unset to use the Switcher device timer and direct services. The optional advanced setup below is for custom notifications, safety automations, or longer runs. Existing Scheduler entries retain their saved actions until edited and saved. Before switching an existing installation to basic mode, check the schedule actions, automation dependencies and temperature protection; do not delete scripts or helpers that are still referenced. The card does not automatically delete or migrate them.
 
 ## Timer, scripts and automation, made by the card
 
@@ -156,6 +157,20 @@ Open **Timer, scripts and automation** in the card editor (admin only), pick whe
 If another automation already runs the boiler with the timer and scripts set in the card, nothing is added next to it. Running the setup again updates only what the card made itself.
 
 ## Advanced: your own scripts and automations
+
+### Existing automation mode (no additional scripts)
+
+If your existing Home Assistant automation already manages the boiler's timer, safety and notifications, you can use a dedicated **Text helper** as its command interface:
+
+```yaml
+type: custom:switcher-boiler-control-card
+entity: switch.boiler
+timer: timer.boiler_timer
+command_entity: input_text.boiler_command
+max_minutes: 1440
+```
+
+Configure the server-side automation first. The card calls `input_text.set_value` with one of `on`, `off`, `timer:<minutes>`, or `schedule:HH:MM-HH:MM`. An event trigger on `call_service` can receive repeated identical commands; restrict it to the dedicated helper, verify the service and validate the command and duration. A scheduled run must use the actual slot's end time, including overnight slots, and reject calls outside the slot. The automation must set the reason and start the HA timer before turning on, enforce device auto shutdown and temperature limits, cancel the timer on OFF, and send notifications from actual state transitions. Do not use the shutdown-reason helper as the command helper. The card does not execute or install that automation and does not fall back to direct device control in command mode. Existing scheduler entries must be edited and saved to replace their old actions; leave their old scripts until all consumers have migrated. The advanced setup button does not create anything when a command helper is configured.
 
 Prefer your own? Use scripts if your own automations should handle every run, for example to send notifications, block runs when the water is already hot, or allow runs longer than 150 minutes. [examples/helpers.yaml](examples/helpers.yaml) has everything ready to paste:
 
@@ -193,7 +208,7 @@ Then set `energy: sensor.boiler_energy_monthly` (and optionally `energy_total: s
 
 ## Troubleshooting
 
-- **The dial stops at 2:30:** without `run_script` the card uses the Switcher service, which accepts up to 150 minutes. Use the advanced setup for longer runs. The device still turns off after its Auto Shutdown.
+- **The dial stops at 2:30:** without `run_script` or `command_entity` the card uses the Switcher service, which accepts up to 150 minutes. Use the advanced setup for longer runs. The device still turns off after its Auto Shutdown.
 - **The dial stops before you want:** the longest timer follows the device's Auto Shutdown. Raise it from the card, or set `max_minutes`.
 - **The Schedule page is empty or won't save:** install the Scheduler integration and restart Home Assistant.
 - **No costs:** `energy` needs a sensor with long-term statistics (`state_class: total` or `total_increasing`) and a price (`cost` or `price_per_kwh`).
