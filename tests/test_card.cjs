@@ -152,7 +152,7 @@ test('selected days repeat and editing preserves schedule tags and dates', () =>
   assert.equal(p.timeslots[0].actions[0].service_data.timer_minutes, 45);
 });
 
-test('new schedule uses 24-hour hour and minute lists and starts with every day unselected', () => {
+test('schedule times use a 24-hour wheel and new schedules start with every day unselected', () => {
   const card = new (elements.get('switcher-boiler-control-card'))();
   const page = {};
   card._root = { querySelector: () => page };
@@ -160,28 +160,39 @@ test('new schedule uses 24-hour hour and minute lists and starts with every day 
   card._renderSchedules();
   page.onclick({ target: { closest: (selector) => selector === '[data-add]' ? {} : null } });
   assert.equal(card._editing.days.size, 0);
-  assert.equal((page.innerHTML.match(/class="time-control time-24"/g) || []).length, 2);
+  assert.equal((page.innerHTML.match(/class="time-control time-field"/g) || []).length, 2);
   assert.equal((page.innerHTML.match(/aria-pressed="false"/g) || []).length, 7);
-  assert.doesNotMatch(page.innerHTML, /type="time"/);
-  assert.doesNotMatch(page.innerHTML, /AM|PM/);
-  assert.equal((page.innerHTML.match(/data-part="hour"/g) || []).length, 2);
-  assert.equal((page.innerHTML.match(/data-part="minute"/g) || []).length, 2);
-  const hourList = page.innerHTML.split('data-part="hour"')[1].split('</select>')[0];
-  assert.equal((hourList.match(/<option/g) || []).length, 24);
-  assert.match(hourList, /value="00"/);
-  assert.match(hourList, /value="23"/);
-  const minuteList = page.innerHTML.split('data-part="minute"')[1].split('</select>')[0];
-  assert.equal((minuteList.match(/<option/g) || []).length, 60);
-  card._editing.start = '06:00';
-  page.onchange({ target: { dataset: { field: 'start', part: 'hour' }, value: '18' } });
-  page.onchange({ target: { dataset: { field: 'start', part: 'minute' }, value: '05' } });
-  assert.equal(card._editing.start, '18:05');
-  card._editing.stop = '06:30';
-  page.onchange({ target: { dataset: { field: 'stop', part: 'hour' }, value: '23' } });
-  page.onchange({ target: { dataset: { field: 'stop', part: 'minute' }, value: '59' } });
-  assert.equal(card._editing.stop, '23:59');
-  page.onchange({ target: { dataset: { field: 'stop', part: 'hour' }, value: '7' } });
-  assert.equal(card._editing.stop, '23:59');
+  assert.doesNotMatch(page.innerHTML, /type="time"|AM|PM|<select/);
+  assert.doesNotMatch(page.innerHTML, /time-wheel/);
+  // Tapping Start opens the wheel: hours 00-23 and minutes 00-59, the current value selected.
+  card._editing.start = '18:05';
+  const open = (field) => page.onclick({ target: { closest: (sel) => sel === '[data-time]' ? { dataset: { time: field } } : null } });
+  open('start');
+  assert.equal(card._editing.wheel, 'start');
+  assert.match(page.innerHTML, /data-time="start" aria-expanded="true"/);
+  const hours = page.innerHTML.split('data-part="hour"')[1].split('data-part="minute"')[0];
+  const minutes = page.innerHTML.split('data-part="minute"')[1];
+  assert.equal((hours.match(/class="wheel-item/g) || []).length, 24);
+  assert.equal((minutes.match(/class="wheel-item/g) || []).length, 60);
+  assert.match(hours, /class="wheel-item on"[^>]*data-wheel-value="18"/);
+  assert.match(minutes, /class="wheel-item on"[^>]*data-wheel-value="05"/);
+  assert.match(hours, /data-wheel-value="00"/);
+  assert.match(hours, /data-wheel-value="23"/);
+  open('start');
+  assert.equal(card._editing.wheel, undefined);
+  assert.doesNotMatch(page.innerHTML, /time-wheel/);
+});
+
+test('the wheel reads the value under the band and keeps the other part', () => {
+  const items = Array.from({ length: 24 }, (_, i) => ({ dataset: { wheelValue: String(i).padStart(2, '0') }, classList: { on: false, toggle(_, v) { this.on = v; } }, setAttribute() {} }));
+  const col = { scrollTop: 21 * 36 + 10, querySelectorAll: () => items };
+  assert.equal(get('wheelValue')(col), '21');
+  assert.equal(items[21].classList.on, true);
+  col.scrollTop = 99999;
+  assert.equal(get('wheelValue')(col), '23');
+  assert.equal(get('setTimePart')('06:30', 'hour', '21'), '21:30');
+  assert.equal(get('setTimePart')('06:30', 'minute', '45'), '06:45');
+  assert.deepEqual(Array.from(get('hhmm')('23:59')), [23, 59]);
 });
 
 test('stub config prefers a switcher_kis switch and the card registers itself', () => {
