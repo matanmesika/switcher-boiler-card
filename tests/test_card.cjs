@@ -110,11 +110,34 @@ test('no selected days makes one run at the next local start', () => {
   assert.equal(p.timeslots[0].start, '21:00:00');
   assert.equal(p.timeslots[0].actions[0].service_data.timer_minutes, 45);
   assert.equal(payload({ ...edit, start: '20:00' }, config, now, 'Asia/Jerusalem').start_date, '2026-12-16');
-  assert.equal(payload({ ...edit, start: '23:59' }, config, new Date('2026-12-15T21:58:00Z'), 'Asia/Jerusalem').start_date, '2026-12-15');
-  assert.equal(payload({ ...edit, start: '00:00' }, config, new Date('2026-12-15T22:01:00Z'), 'Asia/Jerusalem').start_date, '2026-12-17');
+  assert.equal(payload({ ...edit, start: '23:59', stop: '00:30' }, config, new Date('2026-12-15T21:58:00Z'), 'Asia/Jerusalem').start_date, '2026-12-15');
+  assert.equal(payload({ ...edit, start: '00:00', stop: '00:30' }, config, new Date('2026-12-15T22:01:00Z'), 'Asia/Jerusalem').start_date, '2026-12-17');
   assert.equal(payload({ ...edit, start: '25:00' }, config, now, 'Asia/Jerusalem'), undefined);
 });
 
+test('native schedules reject impossible durations instead of silently truncating them', () => {
+  const payload = get('schedulePayload');
+  const edit = { start: '22:00', stop: '00:30', days: new Set() };
+  const cfg = { entity: 'switch.boiler', schedule_tag: 'boiler' };
+  assert.equal(payload(edit, cfg).timeslots[0].actions[0].service_data.timer_minutes, 150);
+  assert.equal(payload({ ...edit, stop: '00:31' }, cfg), undefined);
+  assert.equal(payload({ ...edit, stop: '22:00' }, cfg), undefined);
+  const action = { service: 'script.turn_on', service_data: { entity_id: 'script.custom_schedule' } };
+  assert.deepEqual(JSON.parse(JSON.stringify(payload({ ...edit, stop: '01:00' }, { ...cfg, schedule_action: action }).timeslots[0].actions[0])), action);
+});
+test('native manual run and off use device services without scripts', () => {
+  const card = new (elements.get('switcher-boiler-control-card'))();
+  card.setConfig({ entity: 'switch.boiler' });
+  const calls = [];
+  card._call = (...args) => calls.push(args);
+  card._s = () => ({ state: 'on' });
+  card._run(35);
+  card._power();
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
+    ['switcher_kis', 'turn_on_with_timer', { entity_id: 'switch.boiler', timer_minutes: 35 }],
+    ['switch', 'turn_off', { entity_id: 'switch.boiler' }]
+  ]);
+});
 test('selected days repeat and editing preserves schedule tags and dates', () => {
   const payload = get('schedulePayload');
   const config = { entity: 'switch.boiler', schedule_tag: 'boiler' };

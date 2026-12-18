@@ -82,7 +82,7 @@ With only `entity` set, the card:
 
 - finds the **power**, **current**, **shutdown time** and **auto-off** sensors of the same Switcher device (or the older **remaining time** and **auto shutdown** sensors);
 - starts timed runs with the integration's own timer (`switcher_kis.turn_on_with_timer`, up to 150 minutes), so the Switcher turns itself off on time;
-- saves each schedule so it starts the boiler with that same timer for the length of the slot;
+- saves each schedule so it starts the boiler with that same timer for the length of the slot (1–150 minutes; longer slots must use a custom schedule action and equal start/end times are rejected);
 - turns the boiler off with `switch.turn_off`.
 
 Add `temperature` for the water temperature, and `energy` with `cost` or `price_per_kwh` for costs.
@@ -136,6 +136,10 @@ cost: sensor.boiler_cost_monthly
 | `auto_off_options` | 1–12 hours | Choices in the Auto Shutdown list (`HH:MM`). |
 
 Theme variables: `switcher-accent` (default `#ec6650`) and `switcher-height` (page height, default `560px`).
+
+### Script-free operation and existing schedules
+
+The basic setup does not create or require scripts. Leave `timer`, `run_script`, `off_script` and `schedule_action` unset to use the Switcher device timer and direct services. The optional advanced setup below is for custom notifications, safety automations, or longer runs. Existing Scheduler entries retain their saved actions until edited and saved. Before switching an existing installation to basic mode, check the schedule actions, automation dependencies and temperature protection; do not delete scripts or helpers that are still referenced. The card does not automatically delete or migrate them.
 
 ## Timer, scripts and automation, made by the card
 
