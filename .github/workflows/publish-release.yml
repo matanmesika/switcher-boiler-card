@@ -23,16 +23,16 @@ jobs:
           BEFORE_SHA: ${{ github.event.before }}
         run: |
           set -euo pipefail
-          version=$(node -p "require('fs').readFileSync('dist/switcher-boiler-card.js', 'utf8').match(/const CARD_VERSION = '([^']+)'/)[1]")
+          version=$(node -p "require('fs').readFileSync('dist/switcher-water-heater-card.js', 'utf8').match(/const CARD_VERSION = '([^']+)'/)[1]")
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           tag="v$version"
           test "$(cat ".release/$tag")" = "APPROVED_$tag"
           test -f "docs/releases/$tag.md"
           git diff --name-only "$BEFORE_SHA" "$GITHUB_SHA" -- .release | grep -Fx ".release/$tag"
-          node --check dist/switcher-boiler-card.js
+          node --check dist/switcher-water-heater-card.js
           node --test tests/test_card.cjs
           python3 -m json.tool hacs.json >/dev/null
-          node -e "const fs=require('fs'); const m=JSON.parse(fs.readFileSync('hacs.json')); if(m.filename!=='switcher-boiler-card.js' || !fs.existsSync('dist/'+m.filename)) process.exit(1)"
+          node -e "const fs=require('fs'); const m=JSON.parse(fs.readFileSync('hacs.json')); if(m.filename!=='switcher-water-heater-card.js' || !fs.existsSync('dist/'+m.filename)) process.exit(1)"
       - uses: hacs/action@main
         with:
           category: plugin
@@ -51,7 +51,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          version=$(node -p "require('fs').readFileSync('dist/switcher-boiler-card.js', 'utf8').match(/const CARD_VERSION = '([^']+)'/)[1]")
+          version=$(node -p "require('fs').readFileSync('dist/switcher-water-heater-card.js', 'utf8').match(/const CARD_VERSION = '([^']+)'/)[1]")
           tag="v$version"
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo 'Release already exists; refusing to overwrite.'
@@ -60,4 +60,4 @@ jobs:
           if git rev-parse --verify --quiet "refs/tags/$tag" >/dev/null; then
             test "$(git rev-parse "refs/tags/$tag^{commit}")" = "$GITHUB_SHA"
           fi
-          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Switcher Boiler Card $tag" --notes-file "docs/releases/$tag.md" --latest dist/switcher-boiler-card.js
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Switcher Water Heater Card $tag" --notes-file "docs/releases/$tag.md" --latest dist/switcher-water-heater-card.js

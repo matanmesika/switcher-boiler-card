@@ -1,4 +1,4 @@
-// Switcher Boiler Card — https://github.com/matanmesika/switcher-boiler-card
+// Switcher Water Heater Card — https://github.com/matanmesika/switcher-water-heater-card
 // The Switcher app's Home, Schedule and History screens for a Switcher water heater in
 // Home Assistant (switcher_kis). With only `entity` set, the card finds the device's own
 // sensors and uses the integration's timer service. Optional scripts let your own
@@ -288,7 +288,7 @@ const STYLE = `
 `;
 
 class SwitcherBoilerCard extends HTMLElement {
-  static getConfigElement() { return document.createElement('switcher-boiler-card-editor'); }
+  static getConfigElement() { return document.createElement('switcher-water-heater-card-editor'); }
   static getStubConfig(hass) {
     const switches = Object.keys(hass?.states || {}).filter((e) => e.startsWith('switch.'));
     const sw = switches.find((e) => hass.entities?.[e]?.platform === 'switcher_kis') ?? switches.find((e) => e.includes('boiler'));
@@ -636,7 +636,7 @@ class SwitcherBoilerCard extends HTMLElement {
     if (select.dataset.value !== value) {
       select.dataset.value = value;
       const options = [...new Set([...config.auto_off_options, value].filter(Boolean))].sort();
-      select.innerHTML = options.map((option) => `<option value="${option}"${option === value ? ' selected' : ''}>${hoursText(parseHms(option))}</option>`).join('');
+      select.innerHTML = options.map((option) => `<option value="${esc(option)}"${option === value ? ' selected' : ''}>${hoursText(parseHms(option))}</option>`).join('');
     }
     // Max Temperature: a number / input_number entity that your automations use as the shutdown temperature.
     const limit = this._s(config.max_temperature);
@@ -647,12 +647,12 @@ class SwitcherBoilerCard extends HTMLElement {
       const unit = limit?.attributes?.unit_of_measurement ?? '°C';
       setText(limitBox.querySelector('.max-temp'), Number.isFinite(maxTemp) ? `${maxTemp % 1 ? maxTemp.toFixed(1) : maxTemp} ${unit}` : '—');
       const limitSelect = limitBox.querySelector('select');
-      const sig = Number.isFinite(maxTemp) ? `${maxTemp}|${limit.attributes.min}|${limit.attributes.max}|${limit.attributes.step}` : '';
+      const sig = Number.isFinite(maxTemp) ? `${maxTemp}|${limit.attributes.min}|${limit.attributes.max}|${limit.attributes.step}|${unit}` : '';
       if (limitSelect.dataset.value !== sig) {
         limitSelect.dataset.value = sig;
         limitSelect.disabled = !Number.isFinite(maxTemp);
         limitSelect.innerHTML = numberOptions(limit?.attributes, Number.isFinite(maxTemp) ? maxTemp : undefined)
-          .map((option) => `<option value="${option}"${option === maxTemp ? ' selected' : ''}>${option} ${unit}</option>`).join('');
+          .map((option) => `<option value="${option}"${option === maxTemp ? ' selected' : ''}>${option} ${esc(unit)}</option>`).join('');
       }
     }
   }
@@ -1472,17 +1472,17 @@ class SwitcherBoilerCardEditor extends HTMLElement {
     this._busy = false;
   }
 }
-if (!customElements.get('switcher-boiler-card-editor')) customElements.define('switcher-boiler-card-editor', SwitcherBoilerCardEditor);
+if (!customElements.get('switcher-water-heater-card-editor')) customElements.define('switcher-water-heater-card-editor', SwitcherBoilerCardEditor);
 
-if (!customElements.get('switcher-boiler-card')) {
-  customElements.define('switcher-boiler-card', SwitcherBoilerCard);
-  console.info(`%c SWITCHER-BOILER-CARD %c v${CARD_VERSION} `, 'color:#fff;background:#ec6650;font-weight:700;border-radius:4px 0 0 4px', 'color:#ec6650;font-weight:700');
+if (!customElements.get('switcher-water-heater-card')) {
+  customElements.define('switcher-water-heater-card', SwitcherBoilerCard);
+  console.info(`%c SWITCHER-WATER-HEATER-CARD %c v${CARD_VERSION} `, 'color:#fff;background:#ec6650;font-weight:700;border-radius:4px 0 0 4px', 'color:#ec6650;font-weight:700');
   window.customCards = window.customCards || [];
-  window.customCards.push({ type: 'switcher-boiler-card', name: 'Switcher Boiler Card', description: 'Home, Schedule and History screens of the Switcher app for a Switcher water heater', preview: true, documentationURL: 'https://github.com/matanmesika/switcher-boiler-card' });
+  window.customCards.push({ type: 'switcher-water-heater-card', name: 'Switcher Water Heater Card', description: 'Home, Schedule and History screens of the Switcher app for a Switcher water heater', preview: true, documentationURL: 'https://github.com/matanmesika/switcher-water-heater-card' });
 }
 /* ---- Shared look (hover glow, labels that fit) ---- */
 (() => {
-  const TAG = 'switcher-boiler-card';
+  const TAG = 'switcher-water-heater-card';
   // Hover: anything you can tap gets a soft shadow and a ring in the card's own accent; tabs too.
   const CSS = `
     /* The shared design rules of these cards (one template for all of them):
