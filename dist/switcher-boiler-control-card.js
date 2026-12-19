@@ -44,25 +44,27 @@ const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 const DAY_LABEL = { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' };
 
 const pad = (n) => String(n).padStart(2, '0');
-// Schedule times: the field shows HH:MM like the native picker, and tapping it opens an
-// iPhone-style wheel with an hour column (00-23) and a minute column (00-59). Always
-// 24-hour, whatever the device's clock format (a native time input shows AM/PM on
-// 12-hour devices).
+// Display format is independent of the canonical HH:mm schedule payload.
 const WHEEL_ITEM = 36;
 const hhmm = (value) => {
   const m = /^(\d{1,2}):(\d{2})/.exec(String(value || ''));
   return m ? [Math.min(23, Number(m[1])), Math.min(59, Number(m[2]))] : [0, 0];
 };
-const setTimePart = (current, part, value) => {
-  const [h, m] = hhmm(current);
-  return part === 'hour' ? `${value}:${pad(m)}` : `${pad(h)}:${value}`;
-};
-const wheelColumn = (part, count, selected) => `<div class="wheel-col" data-part="${part}" role="listbox" aria-label="${part === 'hour' ? 'Hour' : 'Minute'}"><div class="wheel-pad"></div>${Array.from({ length: count }, (_, i) => `<div class="wheel-item${i === selected ? ' on' : ''}" role="option" aria-selected="${i === selected}" data-action="wheel-pick" data-wheel-value="${pad(i)}">${pad(i)}</div>`).join('')}<div class="wheel-pad"></div></div>`;
-// The wheel opens as a small dropdown right under the tapped field (like a native picker),
-// over the form rather than pushing it down. Tapping outside it closes it.
-const timeWheel = (field, value, units = ['hours', 'min']) => {
+const formatScheduleTime = (value, format) => {
+  if (format !== '12h' || !value) return String(value || '').slice(0, 5);
   const [h, m] = hhmm(value);
-  return `<div class="wheel-pop wheel-${field}" role="dialog" aria-label="${field === 'start' ? 'Start' : 'End'}"><div class="time-wheel" dir="ltr" data-wheel="${field}"><div class="wheel-band"></div>${wheelColumn('hour', 24, h)}<span class="wheel-unit">${units[0]}</span>${wheelColumn('minute', 60, m)}<span class="wheel-unit">${units[1]}</span></div></div>`;
+  return `${pad(h % 12 || 12)}:${pad(m)} ${h < 12 ? 'AM' : 'PM'}`;
+};
+const setTimePart = (current, part, value, format) => {
+  const [h, m] = hhmm(current);
+  if (part === 'period') return `${pad(h % 12 + (value === 'PM' ? 12 : 0))}:${pad(m)}`;
+  return part === 'hour' ? `${pad(format === '12h' ? Number(value) % 12 + (h >= 12 ? 12 : 0) : Number(value))}:${pad(m)}` : `${pad(h)}:${value}`;
+};
+const wheelColumn = (part, values, selected) => `<div class="wheel-col" data-part="${part}" role="listbox" aria-label="${part}" tabindex="0"><div class="wheel-pad"></div>${values.map((v, i) => `<div class="wheel-item${i === selected ? ' on' : ''}" role="option" aria-selected="${i === selected}" data-action="wheel-pick" data-wheel-value="${v}">${v}</div>`).join('')}<div class="wheel-pad"></div></div>`;
+const timeWheel = (field, value, units = ['hours', 'min'], format = '24h', done = 'Done') => {
+  const [h, m] = hhmm(value), twelve = format === '12h';
+  const hours = Array.from({ length: twelve ? 12 : 24 }, (_, i) => pad(i + (twelve ? 1 : 0)));
+  return `<div class="wheel-pop wheel-${field}${twelve ? ' twelve-hour' : ''}" role="dialog" aria-label="${field === 'start' ? 'Start' : 'End'}"><div class="time-wheel" dir="ltr" data-wheel="${field}"><div class="wheel-band"></div>${wheelColumn('hour', hours, twelve ? (h % 12 || 12) - 1 : h)}<span class="wheel-unit">${units[0]}</span>${wheelColumn('minute', Array.from({ length: 60 }, (_, i) => pad(i)), m)}<span class="wheel-unit">${units[1]}</span>${twelve ? wheelColumn('period', ['AM', 'PM'], h >= 12 ? 1 : 0) : ''}</div><div class="wheel-actions"><button type="button" class="wheel-done" data-wheel-done data-action="wheel-done">${done}</button></div></div>`;
 };
 // Puts each column on its selected value (after the form is drawn).
 const syncWheel = (root) => {
@@ -199,7 +201,7 @@ const STYLE = `
   .page { display: none; box-sizing: border-box; height: var(--switcher-height, 560px); padding: 8px 18px 18px; overflow: hidden; }
   .page.active { display: flex; flex-direction: column; }
   /* Only a part whose content is taller than the card scrolls; the page itself never does. */
-  .page[data-page="schedule"] { overflow-y: auto; overscroll-behavior: auto; scrollbar-width: thin; }
+  .page[data-page="schedule"] { position: relative; overflow-y: auto; overscroll-behavior: auto; scrollbar-width: thin; }
   .page[data-page="home"] { justify-content: center; }
   .sub-body { flex: 1 1 auto; min-height: 0; margin: 0 -18px; padding: 0 18px; overflow-y: auto; overscroll-behavior: auto; scrollbar-width: thin; }
   .sub-body.costs { overflow: hidden; display: flex; flex-direction: column; }
@@ -309,11 +311,10 @@ const STYLE = `
   .time-field { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 46px; padding: 6px 8px; color: var(--sb-text); font: inherit; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; }
   .time-field.active { border-color: var(--sb-accent); box-shadow: 0 0 0 1px var(--sb-accent) inset; }
   .time-field .time-icon { --mdc-icon-size: 18px; color: var(--sb-muted); }
-  .times label { position: relative; }
-  .wheel-pop { position: absolute; top: calc(100% + 6px); z-index: 30; width: 230px; max-width: calc(100vw - 40px); padding: 6px; border: 1px solid var(--sb-line); border-radius: 18px; background: color-mix(in srgb, var(--primary-background-color, #111) 94%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 14px 40px rgba(0, 0, 0, .45); animation: wheel-pop .14s ease-out; }
-  .wheel-pop.wheel-start { inset-inline-start: 0; }
-  .wheel-pop.wheel-stop { inset-inline-end: 0; }
-  @keyframes wheel-pop { from { opacity: 0; transform: translateY(-4px); } }
+  .times label { position: static; }
+  .wheel-pop { position: absolute; top:50%;left:50%;transform:translate(-50%,-50%);box-sizing:border-box; z-index: 30; width: 230px; max-width: calc(100% - 18px); padding: 6px; border: 1px solid var(--sb-line); border-radius: 18px; background: color-mix(in srgb, var(--primary-background-color, #111) 94%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 14px 40px rgba(0, 0, 0, .45); animation: wheel-pop .14s ease-out; }
+  .wheel-pop.twelve-hour{width:290px}.wheel-pop .wheel-col[data-part="period"]{width:42px;font-size:16px}
+  @keyframes wheel-pop { from { opacity: 0; transform: translate(-50%,calc(-50% - 4px)); } }
   .time-wheel { position: relative; display: flex; align-items: center; justify-content: center; gap: 2px; height: 180px; margin: 0; border-radius: 14px; overflow: hidden; }
   .wheel-band { position: absolute; left: 4px; right: 4px; top: 72px; height: 36px; border-radius: 10px; background: color-mix(in srgb, var(--sb-text) 12%, transparent); pointer-events: none; }
   .wheel-col { position: relative; height: 180px; width: 44px; overflow-y: scroll; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); }
@@ -759,7 +760,7 @@ class SwitcherBoilerCard extends HTMLElement {
         const slot = item.timeslots[0];
         const days = item.repeat_type === 'single' ? ('Once' + (item.start_date ? ' · ' + item.start_date : '')) : item.weekdays.includes('daily') ? 'Every day' : item.weekdays.map((d) => DAY_LABEL[d] ?? d).join(', ');
         const enabled = this._s(item.entity_id)?.state !== 'off';
-        return `<div class="sched" data-id="${esc(item.schedule_id)}"><div><strong>${slot.start.slice(0, 5)}${slot.stop ? ` – ${slot.stop.slice(0, 5)}` : ''}</strong><small>${esc(days)}</small></div>
+        return `<div class="sched" data-id="${esc(item.schedule_id)}"><div><strong>${formatScheduleTime(slot.start, this._config?.time_format)}${slot.stop ? ` – ${formatScheduleTime(slot.stop, this._config?.time_format)}` : ''}</strong><small>${esc(days)}</small></div>
           <button class="icon-btn" type="button" data-edit aria-label="Edit"><ha-icon icon="mdi:pencil-outline"></ha-icon></button>
           <button class="toggle${enabled ? ' on' : ''}" type="button" data-toggle role="switch" aria-label="On/off" aria-checked="${enabled}"></button></div>`;
       }).join('');
@@ -792,9 +793,10 @@ class SwitcherBoilerCard extends HTMLElement {
 
   _renderForm(page) {
     const edit = this._editing;
-    const picker = (key, label) => `<label>${label}<button type="button" class="time-control time-field${edit.wheel === key ? ' active' : ''}" dir="ltr" data-time="${key}" aria-expanded="${edit.wheel === key}"><span class="time-text">${esc(edit[key])}</span><ha-icon class="time-icon" icon="mdi:clock-outline"></ha-icon></button>${edit.wheel === key ? timeWheel(key, edit[key]) : ''}</label>`;
+    const picker = (key, label) => `<label>${label}<button type="button" class="time-control time-field${edit.wheel === key ? ' active' : ''}" dir="ltr" data-time="${key}" aria-expanded="${edit.wheel === key}"><span class="time-text">${esc(formatScheduleTime(edit[key], this._config?.time_format))}</span><ha-icon class="time-icon" icon="mdi:clock-outline"></ha-icon></button></label>`;
     page.innerHTML = `<div class="form"><h3 class="center" style="margin:6px 0">${edit.item ? 'Edit Schedule' : 'New Schedule'}</h3>
       <div class="times">${picker('start', 'Start')}${picker('stop', 'End')}</div>
+      ${edit.wheel ? timeWheel(edit.wheel, edit[edit.wheel], undefined, this._config?.time_format) : ''}
       <div class="days">${DAYS.map((d) => `<button type="button" data-day="${d}" class="${edit.days.has(d) ? 'on' : ''}" aria-pressed="${edit.days.has(d)}">${DAY_LABEL[d]}</button>`).join('')}</div>
       <div class="muted">No days selected runs once at the next start time.</div>
       ${this._config && !this._config.command_entity && !this._config.schedule_action ? '<div class="muted">Built-in Switcher timer: up to 150 minutes, no script needed.</div>' : ''}
@@ -805,34 +807,44 @@ class SwitcherBoilerCard extends HTMLElement {
       const input = event.target;
     };
     syncWheel(page);
+    const commit = () => {
+      const field = edit.wheel;
+      if (!field) return;
+      page.querySelectorAll?.('.wheel-col').forEach(col => {
+        const v = wheelValue(col);
+        if (v != null) edit[field] = setTimePart(edit[field], col.dataset.part, v, this._config?.time_format);
+      });
+    };
     page.querySelectorAll?.('.wheel-col').forEach((col) => {
       let timer;
       col.addEventListener('scroll', () => {
         clearTimeout(timer);
         timer = setTimeout(() => {
-          const field = edit.wheel, value = wheelValue(col);
-          if (!['start', 'stop'].includes(field) || !/^\d{2}$/.test(value || '')) return;
-          edit[field] = setTimePart(edit[field], col.dataset.part, value);
+          const field = col.closest('[data-wheel]')?.dataset.wheel, value = wheelValue(col);
+          if (!col.isConnected || field !== edit.wheel) return;
+          if (!['start', 'stop'].includes(field) || !/^(?:\d{2}|AM|PM)$/.test(value || '')) return;
+          edit[field] = setTimePart(edit[field], col.dataset.part, value, this._config?.time_format);
           const text = page.querySelector(`[data-time="${field}"] .time-text`);
-          if (text) text.textContent = edit[field];
+          if (text) text.textContent = formatScheduleTime(edit[field], this._config?.time_format);
         }, 90);
       }, { passive: true });
     });
     page.onclick = async (event) => {
       // A tap outside the open dropdown only closes it, like a native picker.
-      if (edit.wheel && !event.target.closest('.wheel-pop, [data-time]')) { edit.wheel = undefined; this._renderForm(page); return; }
+      if (edit.wheel && !event.target.closest('.wheel-pop, [data-time]')) { commit(); edit.wheel = undefined; this._renderForm(page); return; }
       const timeButton = event.target.closest('[data-time]');
       if (timeButton) {
+        commit();
         edit.wheel = edit.wheel === timeButton.dataset.time ? undefined : timeButton.dataset.time;
         this._renderForm(page);
         return;
       }
-      if (event.target.closest('[data-wheel-done]')) { edit.wheel = undefined; this._renderForm(page); return; }
+      if (event.target.closest('[data-wheel-done]')) { commit(); edit.wheel = undefined; this._renderForm(page); return; }
       const wheelItem = event.target.closest('[data-wheel-value]');
       if (wheelItem) {
         const col = wheelItem.closest('.wheel-col');
         const index = [...col.querySelectorAll('.wheel-item')].indexOf(wheelItem);
-        col.scrollTo ? col.scrollTo({ top: index * WHEEL_ITEM, behavior: 'smooth' }) : (col.scrollTop = index * WHEEL_ITEM);
+        col.scrollTop = index * WHEEL_ITEM; commit();
         return;
       }
       const dayButton = event.target.closest('[data-day]');
@@ -1479,6 +1491,7 @@ const SB_SCHEMA = [
     { name: 'command_entity', selector: SB_ENT('input_text') },
     { name: 'run_script', selector: SB_ENT('script') },
     { name: 'off_script', selector: SB_ENT('script') },
+    { name: 'time_format', selector: { select: { mode: 'dropdown', options: [{ value: '24h', label: '24h' }, { value: '12h', label: '12h (AM/PM)' }] } } },
     { name: 'schedule_tag', selector: { text: {} } },
     // One price for the cost: a number typed here, or the price helper below (it wins when both are set).
     { name: 'price_per_kwh', selector: { number: { min: 0, step: 0.0001, mode: 'box' } } },
@@ -1505,7 +1518,7 @@ const sbSchema = (hass) => [...SB_SCHEMA,
     { name: 'make', selector: { boolean: {} } },
   ] },
 ];
-const SB_LABELS = { entity: 'Boiler switch', name: 'Name', logo: 'Logo (optional, local URL)', temperature: 'Water temperature sensor', current: 'Current sensor (A)', power: 'Power sensor (W)', remaining: 'Shutdown time / remaining time sensor', auto_shutdown: 'Auto-off sensor', max_temperature: 'Max temperature (input_number / number)', energy: 'Energy sensor (monthly)', energy_total: 'Energy sensor (total)', solar_valve: 'Solar collector valve (optional: shows Solar or Electric; the automation opens it on sunny days)', weather: 'Weather (for the solar valve; default: the first one)', cost: 'Cost sensor', timer: 'Timer', command_entity: 'Automation command helper (optional; replaces script actions)', run_script: 'Run script (optional; leave empty for built-in timer)', off_script: 'Off script (optional; leave empty for direct switch control)', schedule_tag: 'Schedule tag', price_entity: 'Price per kWh helper (input_number, editable from the card)', price_per_kwh: 'Price per kWh', dial_max: 'Minutes per dial turn', max_minutes: 'Longest timer (default: Auto Shutdown)', history_days: 'History days', costs: 'Calculate electricity costs (creates the missing cost sensors)', control: 'Timer, scripts and automation', notify: 'Send on/off messages to (optional)', make: 'Create what is missing now: timer, run and off scripts, scheduled run, control & safety automation' };
+const SB_LABELS = { time_format: 'Schedule clock format', entity: 'Boiler switch', name: 'Name', logo: 'Logo (optional, local URL)', temperature: 'Water temperature sensor', current: 'Current sensor (A)', power: 'Power sensor (W)', remaining: 'Shutdown time / remaining time sensor', auto_shutdown: 'Auto-off sensor', max_temperature: 'Max temperature (input_number / number)', energy: 'Energy sensor (monthly)', energy_total: 'Energy sensor (total)', solar_valve: 'Solar collector valve (optional: shows Solar or Electric; the automation opens it on sunny days)', weather: 'Weather (for the solar valve; default: the first one)', cost: 'Cost sensor', timer: 'Timer', command_entity: 'Automation command helper (optional; replaces script actions)', run_script: 'Run script (optional; leave empty for built-in timer)', off_script: 'Off script (optional; leave empty for direct switch control)', schedule_tag: 'Schedule tag', price_entity: 'Price per kWh helper (input_number, editable from the card)', price_per_kwh: 'Price per kWh', dial_max: 'Minutes per dial turn', max_minutes: 'Longest timer (default: Auto Shutdown)', history_days: 'History days', costs: 'Calculate electricity costs (creates the missing cost sensors)', control: 'Timer, scripts and automation', notify: 'Send on/off messages to (optional)', make: 'Create what is missing now: timer, run and off scripts, scheduled run, control & safety automation' };
 class SwitcherBoilerCardEditor extends HTMLElement {
   setConfig(config) { this._config = { ...config }; this._render(); }
   set hass(hass) { this._hass = hass; if (this.style) this.style.colorScheme = hass?.themes?.darkMode ? "dark" : "light"; this._render(); }
@@ -1539,7 +1552,7 @@ class SwitcherBoilerCardEditor extends HTMLElement {
     const setIf = (key, value) => { const json = JSON.stringify(value); if (this._form[`__${key}`] !== json) { this._form[`__${key}`] = json; this._form[key] = value; } };
     this._form.hass = this._hass;
     setIf('schema', sbSchema(this._hass));
-    setIf('data', { ...this._config, control: { ...(this._config.control ?? {}), make: false } });
+    setIf('data', { time_format: '24h', ...this._config, control: { ...(this._config.control ?? {}), make: false } });
   }
   _changed() { this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._config }, bubbles: true, composed: true })); }
   /** "Create what is missing now": the timer, the scripts and the control & safety automation for this boiler. */
