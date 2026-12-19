@@ -170,10 +170,10 @@ test('schedule times use a 24-hour wheel and new schedules start with every day 
   open('start');
   assert.equal(card._editing.wheel, 'start');
   assert.match(page.innerHTML, /data-time="start" aria-expanded="true"/);
-  // The wheel is a small dropdown inside the Start field's label, with hours/min units, no Done button.
-  assert.match(page.innerHTML, /data-time="start"[^]*?<\/button><div class="wheel-pop wheel-start"[^]*?<\/label>/);
+  // The wheel is centered independently of either field and includes Done.
+  assert.match(page.innerHTML, /class="wheel-pop wheel-start"/);
   assert.match(page.innerHTML, /<span class="wheel-unit">hours<\/span>[^]*<span class="wheel-unit">min<\/span>/);
-  assert.doesNotMatch(page.innerHTML, /wheel-backdrop|wheel-done/);
+  assert.doesNotMatch(page.innerHTML, /wheel-backdrop/); assert.match(page.innerHTML, /class="wheel-done"/);
   // A tap outside the dropdown closes it.
   page.onclick({ target: { closest: () => null } });
   assert.equal(card._editing.wheel, undefined);
@@ -648,4 +648,21 @@ test('command schedules carry exact wall-clock slot and preserve repeating/one-t
 test('command helper setup does not add or modify automations or scripts', async () => {
   const result = await get('ensureBoilerControl')({}, {command_entity:'input_text.boiler_command'});
   assert.deepEqual(JSON.parse(JSON.stringify(result.config)), {});
+});
+
+
+test('12-hour display and wheel preserve canonical 24-hour schedule values', () => {
+  const format = get('formatScheduleTime'), part = get('setTimePart'), wheel = get('timeWheel');
+  assert.equal(format('00:05', '12h'), '12:05 AM');
+  assert.equal(format('12:05', '12h'), '12:05 PM');
+  assert.equal(format('23:59', '12h'), '11:59 PM');
+  assert.equal(format('18:05', '24h'), '18:05');
+  assert.equal(part('18:05', 'hour', '12', '12h'), '12:05');
+  assert.equal(part('18:05', 'period', 'AM', '12h'), '06:05');
+  assert.equal(part('00:05', 'period', 'PM', '12h'), '12:05');
+  assert.equal(part('12:05', 'minute', '42', '12h'), '12:42');
+  const html = wheel('start', '18:05', undefined, '12h');
+  assert.match(html, /data-part="period"/);
+  assert.match(html, /aria-selected="true"[^>]*data-wheel-value="PM"/);
+  assert.doesNotMatch(wheel('start', '18:05'), /data-part="period"/);
 });
