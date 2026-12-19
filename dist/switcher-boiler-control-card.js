@@ -68,6 +68,20 @@ const timeWheel = (field, value, units = ['hours', 'min'], format = '24h', done 
 };
 // Puts each column on its selected value (after the form is drawn).
 const syncWheel = (root) => {
+  // Anchor the picker to the active field inside the scrolling schedule content.
+  // Clamp horizontally on small cards, rather than overflowing either side.
+  const pop = root?.querySelector?.('.wheel-pop');
+  const anchor = root?.querySelector?.('.time-field[aria-expanded="true"]');
+  if (pop?.parentElement && anchor) {
+    const container = pop.offsetParent;
+    if (container) {
+      const parent = container.getBoundingClientRect(), field = anchor.getBoundingClientRect();
+      const width = pop.offsetWidth;
+      const center = field.left + field.width / 2 - parent.left - container.clientLeft + container.scrollLeft;
+      pop.style.left = Math.max(0, Math.min(center - width / 2, container.clientWidth - width)) + 'px';
+      pop.style.top = (field.bottom - parent.top - container.clientTop + container.scrollTop) + 'px';
+    }
+  }
   root?.querySelectorAll?.('.wheel-col').forEach((col) => {
     const items = [...col.querySelectorAll('.wheel-item')];
     const on = items.findIndex((el) => el.classList.contains('on'));
@@ -301,7 +315,7 @@ const STYLE = `
   .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .15s; }
   .toggle.on { background: var(--sb-accent); }
   .toggle.on::after { transform: translateX(20px); }
-  .form { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 14px; }
+  .form { position:relative; display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 14px; }
   .times { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
   .times label { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; margin-inline: 8px; gap: 6px; color: var(--sb-muted); font-weight: 600; }
   .time-control { display: block; box-sizing: border-box; min-width: 0; overflow: hidden; border: 1px solid var(--sb-line); border-radius: 14px; background: var(--sb-fill); }
@@ -312,9 +326,9 @@ const STYLE = `
   .time-field.active { border-color: var(--sb-accent); box-shadow: 0 0 0 1px var(--sb-accent) inset; }
   .time-field .time-icon { --mdc-icon-size: 18px; color: var(--sb-muted); }
   .times label { position: static; }
-  .wheel-pop { position: absolute; top:50%;left:50%;transform:translate(-50%,-50%);box-sizing:border-box; z-index: 30; width: 230px; max-width: calc(100% - 18px); padding: 6px; border: 1px solid var(--sb-line); border-radius: 18px; background: color-mix(in srgb, var(--primary-background-color, #111) 94%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 14px 40px rgba(0, 0, 0, .45); animation: wheel-pop .14s ease-out; }
+  .wheel-pop { position:absolute;top:0;left:0;box-sizing:border-box; z-index: 30; width: 230px; max-width: 100%; padding: 6px; border: 1px solid var(--sb-line); border-radius: 18px; background: color-mix(in srgb, var(--primary-background-color, #111) 94%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 14px 40px rgba(0, 0, 0, .45); animation: wheel-pop .14s ease-out; }
   .wheel-pop.twelve-hour{width:290px}.wheel-pop .wheel-col[data-part="period"]{width:42px;font-size:16px}
-  @keyframes wheel-pop { from { opacity: 0; transform: translate(-50%,calc(-50% - 4px)); } }
+  @keyframes wheel-pop { from { opacity: 0;  } }
   .time-wheel { position: relative; display: flex; align-items: center; justify-content: center; gap: 2px; height: 180px; margin: 0; border-radius: 14px; overflow: hidden; }
   .wheel-band { position: absolute; left: 4px; right: 4px; top: 72px; height: 36px; border-radius: 10px; background: color-mix(in srgb, var(--sb-text) 12%, transparent); pointer-events: none; }
   .wheel-col { position: relative; height: 180px; width: 44px; overflow-y: scroll; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); }
